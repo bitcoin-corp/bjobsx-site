@@ -26,8 +26,7 @@ export const PAGES = {
 
 export const NAV = [['/contracts', 'Jobs'], ['/browse', 'People'], ['/studio', 'Your profile']];
 export const POST_HREF = '/post';
-export const CONNECT_SRC = 'https://unpkg.com/@bwalletx/connect@0.9.0/dist/bwalletx-connect.global.js';
-const CONNECT_SRI = 'sha384-ljVpAVRFkV0Eog6yjxI9c5nJKl0Ri9p77SuIPOohuhh6O1SygKqR1cprJ7kJfrK5';
+export const CONNECT_SRC = 'https://connect.bwalletx.com/v0.9/connect.js';
 const B_PATH = 'M45 12V72H27V30Z M27 72a33 33 0 1 1 66 0a33 33 0 1 1-66 0Z M45 72a15 15 0 1 0 30 0a15 15 0 1 0-30 0Z';
 
 export function strip() {
@@ -52,7 +51,7 @@ export function footer() {
   <nav aria-label="Footer">${FOOT_LINKS.map(([h, t]) => `<a href="${h}">${t}</a>`).join('')}</nav>
   <p>bJobsX · part of the bWalletX family · THE BITCOIN CORPORATION LTD, company no. 16735102</p>
 </footer>
-<script src="${CONNECT_SRC}" integrity="${CONNECT_SRI}" crossorigin="anonymous"></script>
+<script src="${CONNECT_SRC}" crossorigin="anonymous"></script>
 <script src="/bwx.js"></script>`;
 }
 
