@@ -22,6 +22,7 @@ export const PAGES = {
   'what-you-can-post.html': '',
   'privacy.html': '',
   'terms.html': '',
+  '404.html': '',
 };
 
 export const NAV = [['/contracts', 'Jobs'], ['/browse', 'People'], ['/studio', 'Your profile']];
