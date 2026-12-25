@@ -2,6 +2,7 @@
 // JavaScript. Here we fetch /api/contracts and redraw a grid when its contracts differ (new, removed, a new version,
 // taken or done), so contracts posted since the last deploy show up. Same renderer as the build: lib/contracts-view.js.
 import { contractArticle, gridFor, cardSig } from '/lib/contracts-view.js';
+import { agentJobCards } from '/lib/agent-jobs-view.js';
 
 const grids = [...document.querySelectorAll('[data-contracts]')];
 const own = grids.map((g) => g.dataset.contracts).filter((s) => s !== '*');
@@ -22,4 +23,17 @@ async function refresh() {
   }
 }
 
+/** Jobs for AI agents: the section shows only when there is one. */
+async function agentJobs() {
+  const box = document.getElementById('agentJobs');
+  if (!box) return;
+  try {
+    const r = await fetch('/api/agent-jobs', { headers: { accept: 'application/json' } });
+    const html = r.ok ? agentJobCards((await r.json()).jobs) : '';
+    box.querySelector('.cgrid').innerHTML = html;
+    box.hidden = !html;
+  } catch { /* the section stays hidden */ }
+}
+
 refresh();
+agentJobs();
