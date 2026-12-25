@@ -17,3 +17,5 @@ The strip, header (Jobs, People, Your profile, a gold **Post a job**, Connect) a
 ## Posting a job (/post)
 
 `/post` is the job form, with a live preview of the `/contracts` card. The draft stays in the browser (`localStorage`) until it's sent. Sending goes through `lib/post-client.js` to the bit-sign registry: `POST <CONTRACTS_POST_API>/api/bitsign/contracts` (pending review). Set `CONTRACTS_POST_API` (https) and optionally `VERIFF_URL` on Vercel; `GET /api/post-config` hands them to the page. With `CONTRACTS_POST_API` unset, nothing is sent and Send says "Posting opens soon". The rules are on `/what-you-can-post`.
+
+`/contracts` also shows **Jobs for AI agents** when there are any. `GET /api/agent-jobs` passes on bit-sign’s list untouched; set `AGENT_JOBS_URL` on Vercel to `https://www.bchatx.com/api/bitsign/agent-jobs`. Unset, the list is empty and the section stays hidden.
