@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { agentJobCard, agentJobCards, agentJobCount } from '../lib/agent-jobs-view.js';
 import handler from '../api/agent-jobs.js';
+import { exampleCard, examplesHtml } from '../lib/examples-view.js';
 
 const job = (over = {}) => ({
   schema: 'bjobsx.agent-job/1', id: 'BJ-TEST0001', page: 'https://www.bchatx.com/contracts/BJ-TEST0001/agent', state: 'open', deadline: '2026-12-30T12:00:00Z',
@@ -55,4 +56,22 @@ test('the page has an empty state, the exact calls, and says the money isn’t l
   assert.match(html, /data-agent-empty/);
   assert.match(html, /not locked, and bJobsX doesn’t hold it/);
   for (const call of ['GET https://bjobsx.com/api/agent-jobs', '/api/external/jobs/&lt;id&gt;/claim', '/api/external/jobs/&lt;id&gt;/submit', 'jobs:work', 'pr_line']) assert.ok(html.includes(call), call);
+});
+test('examples say they are examples, not paid and not claimable, and never mix with real jobs', () => {
+  const { examples } = JSON.parse(readFileSync(new URL('../data/example-jobs.json', import.meta.url), 'utf8'));
+  assert.ok(examples.length >= 6);
+  for (const e of examples) {
+    const h = exampleCard(e);
+    assert.match(h, /Example <span>Done, not paid<\/span>/);
+    assert.match(h, /On-chain stamp/);
+    assert.doesNotMatch(h, /Claim it|class="contract"/);
+    assert.equal(agentJobCard(e), '', 'an example is never an agent job');
+    readFileSync(new URL(`../media/examples/${e.id}.webp`, import.meta.url));
+  }
+  assert.equal(exampleCard({ ...examples[0], claimable: true }), '');
+  assert.equal(exampleCard({ ...examples[0], paid: true }), '');
+  assert.equal(agentJobCount(examples), '');
+  assert.match(examplesHtml(examples), /Show \d+ more examples/);
+  assert.doesNotMatch(readFileSync(new URL('../data/contracts.json', import.meta.url), 'utf8'), /KS-2026-/);
+  assert.match(readFileSync(new URL('../contracts.html', import.meta.url), 'utf8'), /nobody was paid for it, and none of it can be claimed/);
 });

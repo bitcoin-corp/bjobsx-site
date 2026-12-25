@@ -7,6 +7,7 @@
 // House contracts only: the registry is read live by /api/contracts, never baked in.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { listContracts } from '../api/_contracts.js';
+import { examplesHtml } from '../lib/examples-view.js';
 import { homeRows, contractArticle, gridFor } from '../lib/contracts-view.js';
 
 const root = new URL('../', import.meta.url);
@@ -32,6 +33,9 @@ export async function render() {
     const cards = gridFor(contracts, scope, own).map(contractArticle).join('\n\n');
     page = page.replace(new RegExp(`(<!-- contracts:${q} -->)[\\s\\S]*?(<!-- /contracts:${q} -->)`), (_, a, b) => (cards ? `${a}\n${cards}\n${b}` : a + b));
   }
+  // Examples: finished work nobody was paid for (data/example-jobs.json). Never mixed with the contracts above.
+  const { examples } = JSON.parse(readFileSync(new URL('data/example-jobs.json', root), 'utf8'));
+  page = page.replace(/(<!-- examples -->)[\s\S]*?(<!-- \/examples -->)/, (_, a, b) => `${a}\n${examplesHtml(examples)}\n${b}`);
   out['contracts.html'] = page;
   return out;
 }
