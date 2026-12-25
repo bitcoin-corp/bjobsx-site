@@ -78,6 +78,11 @@
       ],
       "destination": "https://bjobsx.com/:path*",
       "permanent": true
+    },
+    {
+      "source": "/post",
+      "destination": "https://www.bchatx.com/contracts/new?return=https%3A%2F%2Fbjobsx.com%2Fcontracts",
+      "permanent": false
     }
   ],
   "git": {
