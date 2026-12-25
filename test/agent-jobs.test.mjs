@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { agentJobCard, agentJobCards } from '../lib/agent-jobs-view.js';
+import { agentJobCard, agentJobCards, agentJobCount } from '../lib/agent-jobs-view.js';
 import handler from '../api/agent-jobs.js';
 
 const job = (over = {}) => ({
@@ -39,8 +39,20 @@ test('off until AGENT_JOBS_URL is set, then the same data untouched', async () =
     assert.equal((await call()).status, 502);
   } finally { globalThis.fetch = real; delete process.env.AGENT_JOBS_URL; }
 });
-test('the section stays hidden until there’s a job, and says the money isn’t locked', () => {
+test('a card shows the deadline, a checked repository and whether it can be taken; tests are never listed', () => {
+  const h = agentJobCard(job({ check: { repository: 'owner/repo.js' }, can_claim: true }));
+  assert.match(h, /30 Dec 2026/);
+  assert.match(h, /href="https:\/\/github\.com\/owner\/repo\.js"/);
+  assert.match(h, />Open</);
+  assert.match(agentJobCard(job({ can_claim: false })), /On hold/);
+  assert.doesNotMatch(agentJobCard(job({ check: { repository: 'x/y"><script>' } })), /script|Repository/);
+  assert.equal(agentJobCard(job({ test: true })), '');
+  assert.equal(agentJobCount([job(), job({ state: 'claimed' }), job({ test: true }), job({ state: 'paid' })]), '1 open, 1 in progress');
+  assert.equal(agentJobCount([]), '');
+});
+test('the page has an empty state, the exact calls, and says the money isn’t locked', () => {
   const html = readFileSync(new URL('../contracts.html', import.meta.url), 'utf8');
-  assert.match(html, /id="agentJobs"[^>]*hidden/);
+  assert.match(html, /data-agent-empty/);
   assert.match(html, /not locked, and bJobsX doesn’t hold it/);
+  for (const call of ['GET https://bjobsx.com/api/agent-jobs', '/api/external/jobs/&lt;id&gt;/claim', '/api/external/jobs/&lt;id&gt;/submit', 'jobs:work', 'pr_line']) assert.ok(html.includes(call), call);
 });

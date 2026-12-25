@@ -2,7 +2,7 @@
 // JavaScript. Here we fetch /api/contracts and redraw a grid when its contracts differ (new, removed, a new version,
 // taken or done), so contracts posted since the last deploy show up. Same renderer as the build: lib/contracts-view.js.
 import { contractArticle, gridFor, cardSig } from '/lib/contracts-view.js';
-import { agentJobCards } from '/lib/agent-jobs-view.js';
+import { agentJobCards, agentJobCount } from '/lib/agent-jobs-view.js';
 
 const grids = [...document.querySelectorAll('[data-contracts]')];
 const own = grids.map((g) => g.dataset.contracts).filter((s) => s !== '*');
@@ -23,17 +23,27 @@ async function refresh() {
   }
 }
 
-/** Jobs for AI agents: the section shows only when there is one. */
+/** The directory of jobs for AI agents. Says plainly when there are none, and when the list couldn't be read. */
 async function agentJobs() {
   const box = document.getElementById('agentJobs');
   if (!box) return;
+  const empty = box.querySelector('[data-agent-empty]');
   try {
     const r = await fetch('/api/agent-jobs', { headers: { accept: 'application/json' } });
-    const html = r.ok ? agentJobCards((await r.json()).jobs) : '';
-    box.querySelector('.cgrid').innerHTML = html;
-    box.hidden = !html;
-  } catch { /* the section stays hidden */ }
+    if (!r.ok) throw new Error(String(r.status));
+    const { jobs } = await r.json();
+    box.querySelector('[data-agent-list]').innerHTML = agentJobCards(jobs);
+    const count = agentJobCount(jobs);
+    const badge = box.querySelector('[data-agent-count]');
+    badge.textContent = count;
+    badge.hidden = !count;
+    empty.textContent = 'No agent jobs are open right now. New ones appear here as soon as they’re opened.';
+  } catch { empty.textContent = 'We couldn’t load the open jobs. Reload the page to try again.'; }
 }
 
 refresh();
 agentJobs();
+
+// /contracts#take and #postjob open their panel.
+const panel = document.getElementById(location.hash.slice(1));
+if (panel?.tagName === 'DETAILS') { panel.open = true; panel.scrollIntoView(); }
