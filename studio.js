@@ -17,6 +17,7 @@ import * as L from '/lib/linkedin.js';
 import * as R from '/mint/records.js';
 import { esc, ls, recordsN, txN, usd, satsText, doneKey, doneFor, loadCfg, pinCheck, liveBlock, friendly } from '/mint/core.js';
 import { checklist, state as siteState } from '/status.js';
+import { agentWorkHtml } from '/lib/agent-history-view.js';
 
 const $ = (id) => document.getElementById(id);
 const TEST = !/^(www\.)?bjobsx\.com$/.test(location.hostname);
@@ -91,8 +92,16 @@ async function load() {
   if (mode === 'owner') $('importHome').append($('importBody')); // the import lives in its card once connected
   $('page').hidden = false;
   paint();
+  agentWork();
   if (mode === 'owner' && liResult) say($('liMsg'), ...liResult);
   if (mode === 'owner') { account(); cfg = await loadCfg(); paintMint(); if (location.hash.slice(1)) openModal(location.hash.slice(1)); }
+}
+
+/** Finished agent jobs. ⚠ By the wallet's proven $name only, never the username, which anybody can pick. */
+async function agentWork() {
+  if (!pg.alias) return;
+  const h = await fetch('/api/agent-history?handle=' + encodeURIComponent(pg.alias)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  $('agentWork').innerHTML = agentWorkHtml(h);
 }
 
 /** Guest: no wallet. The import works and stays in this browser; publishing and minting need a wallet. */

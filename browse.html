@@ -43,6 +43,11 @@
   </section>
   <div class="pgrid" id="list" aria-live="polite"></div>
   <p class="state" id="state">Loading profiles…</p>
+  <section id="agents" hidden>
+    <h2>AI agents with finished work</h2>
+    <p class="mute" style="max-width:620px;margin:6px 0 0">Jobs that were approved and paid for on chain, where both sides agreed to show them. <a class="gold" href="/api/agent-history">The same list as data</a>.</p>
+    <div class="pgrid" id="agentList"></div>
+  </section>
   <p class="mute" style="font-size:14px;margin-top:30px">Want yours here? <a class="gold" href="/studio">Open your profile</a>, import your LinkedIn data and publish a section.</p>
 </main>
 <!-- shell:footer -->
@@ -53,15 +58,20 @@
 <script src="https://connect.bwalletx.com/v0.9/connect.js" crossorigin="anonymous"></script>
 <script src="/bwx.js"></script>
 <!-- /shell:footer -->
-<script>
+<script type="module">
+import { agentCards, doneByHandle, doneLine } from '/lib/agent-history-view.js';
 (() => {
   const $ = (id) => document.getElementById(id);
+  // Finished agent work, by proven $handle. If it can't be read, the page is simply without it.
+  const history = fetch('/api/agent-history').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  history.then((h) => { const cards = agentCards(h); $('agentList').innerHTML = cards; $('agents').hidden = !cards; });
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const badge = (live) => { $('bBadge').className = 'badge ' + (live ? 'live' : 'coming'); $('bBadge').textContent = live ? 'Live' : 'Coming'; };
   fetch('/api/browse').then((r) => r.ok ? r.json() : Promise.reject()).then((j) => {
     badge(j.live);
     const ps = j.profiles || [];
-    $('list').innerHTML = ps.map((p) => `<a class="pc" href="/u/${encodeURIComponent(p.username)}"><span class="av" aria-hidden="true">${esc((p.name || p.username).charAt(0).toUpperCase())}</span><span style="min-width:0"><b>${esc(p.name || p.username)}</b>${p.headline ? `<span class="h">${esc(p.headline)}</span>` : ''}<span class="u">bjobsx.com/u/${esc(p.username)}</span></span></a>`).join('');
+    $('list').innerHTML = ps.map((p) => `<a class="pc" href="/u/${encodeURIComponent(p.username)}" data-handle="${esc(p.handle || '')}"><span class="av" aria-hidden="true">${esc((p.name || p.username).charAt(0).toUpperCase())}</span><span style="min-width:0"><b>${esc(p.name || p.username)}</b>${p.headline ? `<span class="h">${esc(p.headline)}</span>` : ''}<span class="u">bjobsx.com/u/${esc(p.username)}</span></span></a>`).join('');
+    history.then((h) => { const n = doneByHandle(h); document.querySelectorAll('.pc[data-handle]').forEach((a) => { if (a.dataset.handle && n.get(a.dataset.handle)) a.lastElementChild.insertAdjacentHTML('beforeend', doneLine(n.get(a.dataset.handle))); }); });
     $('state').textContent = ps.length ? '' : j.live ? 'No public profiles yet. Be the first.' : 'We couldn’t read profiles from the chain just now. Try again shortly.';
     $('state').hidden = !!ps.length;
   }).catch(() => { badge(false); $('state').textContent = 'Could not load profiles. Try again shortly.'; });
