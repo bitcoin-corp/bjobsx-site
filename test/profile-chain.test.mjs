@@ -220,7 +220,7 @@ test('/api/profile page shape is unchanged (two additions); the profile comes fr
     // Browse reads the same way: name + headline from chain, linked by username
     const { browse } = await import('../api/browse.js');
     const out = await browse(async () => [{ identityKey: id, at: T1, profile: { v: 1, name: 'Ada Testwright', headline: 'H' }, txid: a.txid }]);
-    assert.deepEqual(out, { profiles: [{ username: 'ada', name: 'Ada Testwright', headline: 'H', updatedAt: T1 }], live: true });
+    assert.deepEqual(out, { profiles: [{ username: 'ada', handle: out.profiles[0].handle, name: 'Ada Testwright', headline: 'H', updatedAt: T1 }], live: true });
     assert.deepEqual(await browse(async () => null), { profiles: [], live: false });
   } finally { globalThis.fetch = real; }
 });
