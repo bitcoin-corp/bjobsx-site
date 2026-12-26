@@ -53,6 +53,7 @@ export function footer() {
   <p>bJobsX · part of the bWalletX family · THE BITCOIN CORPORATION LTD, company no. 16735102</p>
 </footer>
 <script src="${CONNECT_SRC}" crossorigin="anonymous"></script>
+<script src="/connect-backup.js"></script>
 <script src="/bwx.js"></script>`;
 }
 
