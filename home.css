@@ -106,10 +106,8 @@ a.tile:hover{border-color:rgba(255,210,77,.45)}
 .tile .more{display:inline-block;margin-top:12px;font:600 13.5px var(--xs-hf);color:var(--gold)}
 .get{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:stretch}
 @media(max-width:860px){.get{grid-template-columns:1fr}}
-.get-main{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:14px 22px 14px 14px;border-radius:999px;background:linear-gradient(180deg,#ffe58a,#ffd24d 55%,#e0a800);color:#000;text-decoration:none;font-size:22px}
-.get-main img{background:#000;border-radius:50%;padding:7px;width:46px;height:46px}
-.get-main b{display:block;font:700 18px var(--xs-hf)}
-.get-main small{font-size:13px;opacity:.75}
+.b-button.hero-b,.b-button.info-talk{--b-h:46px}.b-button.info-talk[hidden]{display:none}.b-button.get-b{--b-h:60px;justify-self:start}
+@media(max-width:640px){.b-button.hero-b{flex:1 1 calc(50% - 5px)}}
 .get-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media(max-width:560px){.get-4{grid-template-columns:1fr 1fr}}
 .get-4 a{display:flex;flex-direction:column;justify-content:center;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;text-decoration:none;transition:border-color .16s ease-out;min-width:0}
