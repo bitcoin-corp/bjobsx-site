@@ -36,7 +36,7 @@ test('GET: every house contract, open first, cached 60 s at the CDN, no post lin
 });
 
 test('post link only for an https POST_CONTRACT_URL', async () => {
-  process.env.POST_CONTRACT_URL = 'https://www.bchatx.com/contracts/new?return=https://bjobsx.com/contracts';
+  process.env.POST_CONTRACT_URL = 'https://www.bchatx.com/contracts/new?return=https://bjobsx.com/jobs';
   assert.equal((await call()).body.postUrl, process.env.POST_CONTRACT_URL);
   process.env.POST_CONTRACT_URL = 'javascript:alert(1)';
   assert.equal((await call()).body.postUrl, null);
@@ -64,7 +64,7 @@ test('registry: merged by id (registry wins, house is the fallback), rows cleane
   assert.equal(r.body.contracts.at(-1).id, 'tn-01'); // taken goes after the open ones
   assert.deepEqual(by['org-1'].poster, { house: false, name: 'Acme Widgets Ltd', handle: '$acme', short: '$acme' });
   assert.equal(by['org-1'].art, '');
-  assert.equal(by['org-1'].href, '/contracts');
+  assert.equal(by['org-1'].href, '/jobs');
   assert.equal(by['org-1'].color, '#ffd24d');
   assert.ok(!by['bad id!'] && !by['org-2']);
   assert.equal(by.fake.poster.house, false);
@@ -115,6 +115,6 @@ test('cards: claim only when open, taken/done say so, room link only when room i
 test('the pages carry the current data (pnpm contracts) and the CEO-reviewed claim terms', async () => {
   const out = await render();
   for (const [f, text] of Object.entries(out)) assert.equal(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), text, `${f} is out of date: run pnpm contracts`);
-  const page = out['contracts.html'];
+  const page = out['jobs.html'];
   for (const s of ['reply "I accept" with your full legal name, matching your Veriff check', 'You must be 18 or over.', 'mailto:support@bwalletx.com?subject=Contract%20TN-01', 'Open a pull request', 'Title it with the id', 'Payment is for merged work only.']) assert.ok(page.includes(s), s);
 });

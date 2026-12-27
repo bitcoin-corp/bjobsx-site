@@ -33,17 +33,17 @@ test('every page: strip, header with the same links, gold Post a job, Connect, f
     assert.match(page, /<footer class="xs-foot">[\s\S]*<a href="\/">Home<\/a>/, `${f}: footer Home`);
     assert.ok(page.includes('<link rel="stylesheet" href="/shell.css">'), `${f}: shell.css`);
     assert.equal((page.match(/<script src="\/bwx\.js"><\/script>/g) || []).length, 1, `${f}: bwx.js once`);
-    assert.equal((page.match(/bwalletx-connect\.global\.js/g) || []).length, 1, `${f}: connector once`);
+    assert.equal((page.match(/<script src="https:\/\/connect\.bwalletx\.com\/v0\.9\/connect\.js"/g) || []).length, 1, `${f}: connector once`);
     assert.ok(!/<header class="wrap nav">/.test(page), `${f}: no old header`);
   }
 });
 
 test('aria-current marks the page you are on, and only that one', () => {
-  assert.match(header('/contracts'), /<a href="\/contracts" aria-current="page">Jobs<\/a>/);
+  assert.match(header('/jobs'), /<a href="\/jobs" aria-current="page">Jobs<\/a>/);
   assert.match(header('/post'), /<a class="xs-post" href="\/post" aria-current="page">/);
   assert.equal((header('/browse').match(/aria-current/g) || []).length, 1);
   assert.ok(!header('').includes('aria-current'));
-  assert.ok(read('contracts.html').includes('<a href="/contracts" aria-current="page">Jobs</a>'));
+  assert.ok(read('jobs.html').includes('<a href="/jobs" aria-current="page">Jobs</a>'));
 });
 
 test('new pages: title, description, canonical and the existing og image', () => {
@@ -60,7 +60,7 @@ test('new pages: title, description, canonical and the existing og image', () =>
 test('Post a job: in the landing hero, under the carousel and in the signed-in app (top bar, composer, Build box)', () => {
   const index = read('index.html');
   assert.match(index, /<div class="xs-ctas"><a class="xs-btn xs-white" href="#jobs">See open contracts<\/a><a class="xs-btn xs-gold" href="\/post">Post a job<\/a>/);
-  assert.ok(index.includes('<p class="info-more"><a href="/contracts">All contracts and how they work</a><a href="/post">Post a job</a></p>'));
+  assert.ok(index.includes('<p class="info-more"><a href="/jobs">All contracts and how they work</a><a href="/post">Post a job</a></p>'));
   const app = read('app.js'), top = read('topbar.js');
   assert.match(top, /post: '\/post', postEquity: '\/post\?pay=equity'/);
   assert.ok(top.includes('<a class="ap-btn ap-btn-gold ap-post" href="${L.post}"'), 'top bar');
@@ -103,7 +103,7 @@ test('signed in: one top bar for every page (topbar.js), drawn by the home and m
   // One source: the home uses the shared markup, and keeps no copy of its own.
   assert.ok(app.includes("${topHTML('home')}") && app.includes("${tabsHTML('home')}"));
   assert.ok(!app.includes('<header class="ap-top">') && !app.includes('<nav class="ap-tabs"'));
-  for (const label of ['Search people and contracts', "'Home', '/'", "'People', '/browse'", "'Contracts', '/contracts'", "'Messages', L.msg", 'Notifications', 'For organisations', 'Post a job', 'Sign out']) assert.ok(top.includes(label), label);
+  for (const label of ['Search people and contracts', "'Home', '/'", "'People', '/browse'", "'Contracts', '/jobs'", "'Messages', L.msg", 'Notifications', 'For organisations', 'Post a job', 'Sign out']) assert.ok(top.includes(label), label);
   // Every page loads bwx.js (the shell footer), and bwx.js mounts the bar once the session names a wallet.
   assert.ok(bwx.includes("import('/topbar.js').then((m) => (k ? m.mount(k) : m.unmount()))"));
   assert.match(bwx, /hint\(!!j\.identityKey\); top\(j\.identityKey \|\| null\);/);
@@ -125,4 +125,13 @@ test('signed in: the shell header is hidden before paint on every page but the l
   assert.ok(css.includes('html.bjx-top .xs-strip,html.bjx-top body>.xs-bar{display:none}'));
   assert.ok(!/(^|[},])\s*\.xs-(strip|bar)\{display:none/.test(css), 'never hidden without bjx-top');
   assert.ok(read('app.css').includes('#app.ap-chrome{display:contents}'));
+});
+
+test('the jobs directory lives at /jobs, and its old addresses go there', () => {
+  const { redirects } = JSON.parse(read('vercel.json'));
+  for (const source of ['/contracts', '/directory']) {
+    assert.deepEqual(redirects.find((r) => r.source === source), { source, destination: '/jobs', permanent: true });
+  }
+  assert.ok(read('jobs.html').includes('<link rel="canonical" href="https://bjobsx.com/jobs">'));
+  for (const f of [...htmlFiles, 'app.js', 'topbar.js', 'home.js']) assert.ok(!/(href="|')\/contracts["']/.test(read(f)), `${f}: old address`);
 });

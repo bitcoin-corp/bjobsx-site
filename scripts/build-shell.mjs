@@ -15,7 +15,7 @@ const check = process.argv.includes('--check');
 /** Every page and the header link it is (for aria-current). Add a page here and it gets the shell. */
 export const PAGES = {
   'index.html': '',
-  'contracts.html': '/contracts',
+  'jobs.html': '/jobs',
   'browse.html': '/browse',
   'studio.html': '/studio',
   'post.html': '/post',
@@ -25,7 +25,7 @@ export const PAGES = {
   '404.html': '',
 };
 
-export const NAV = [['/contracts', 'Jobs'], ['/browse', 'People'], ['/studio', 'Your profile']];
+export const NAV = [['/jobs', 'Jobs'], ['/browse', 'People'], ['/studio', 'Your profile']];
 export const POST_HREF = '/post';
 export const CONNECT_SRC = 'https://connect.bwalletx.com/v0.9/connect.js';
 const B_PATH = 'M45 12V72H27V30Z M27 72a33 33 0 1 1 66 0a33 33 0 1 1-66 0Z M45 72a15 15 0 1 0 30 0a15 15 0 1 0-30 0Z';
@@ -45,7 +45,7 @@ export function header(current = '') {
   return `<header class="xs-bar"><div class="xs-wrap xs-nav"><a class="xs-brand" href="/" aria-label="bJobsX home"><svg viewBox="23 8 74 100" aria-hidden="true" focusable="false"><path fill="currentColor" d="${B_PATH}"/></svg><span><span class="xs-sr">b</span><span class="xs-nm">Jobs</span><i>X</i></span><span class="beta">Beta</span></a><nav class="xs-links" aria-label="Main">${links}</nav><div class="xs-acts"><a class="xs-post" href="${POST_HREF}"${cur(POST_HREF)}>Post a job</a><span data-bwx></span></div></div></header>`;
 }
 
-export const FOOT_LINKS = [['/', 'Home'], ['/contracts', 'Jobs'], ['/post', 'Post a job'], ['/browse', 'People'], ['/studio', 'Your profile'], ['/what-you-can-post', 'What you can post'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['https://www.bchatx.com/s/bjobs', 'The bJobs Board']];
+export const FOOT_LINKS = [['/', 'Home'], ['/jobs', 'Jobs'], ['/post', 'Post a job'], ['/browse', 'People'], ['/studio', 'Your profile'], ['/what-you-can-post', 'What you can post'], ['/privacy', 'Privacy'], ['/terms', 'Terms'], ['https://www.bchatx.com/s/bjobs', 'The bJobs Board']];
 
 export function footer() {
   return `<footer class="xs-foot">

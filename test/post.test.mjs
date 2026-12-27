@@ -1,4 +1,4 @@
-// /post: the form model (lib/post-form.js), the card preview (same renderer as /contracts), the markdown preview
+// /post: the form model (lib/post-form.js), the card preview (same renderer as /jobs), the markdown preview
 // (lib/md.js) and the client that sends a job to the bit-sign registry (lib/post-client.js).
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -65,7 +65,7 @@ test('a draft from localStorage is cleaned: unknown fields and types dropped, at
 });
 
 // ── preview card ─────────────────────────────────────────────────────────────
-test('preview: the /contracts card, with the poster line, BSV + equity and the CEO shares notice (no share count)', () => {
+test('preview: the /jobs card, with the poster line, BSV + equity and the CEO shares notice (no share count)', () => {
   const html = card(good(), { alias: 'acme' });
   assert.match(html, /<article class="contract" aria-labelledby="c-preview"/);
   assert.ok(html.includes('<h3 id="c-preview">Checkout flow for a shop</h3>'));

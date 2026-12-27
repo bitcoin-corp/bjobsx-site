@@ -117,7 +117,7 @@ function show(k) {
     info.querySelector('.info-t').textContent = 'No open contracts right now';
     for (const s of ['.info-l', '.info-by', '.info-m', '[data-count]']) info.querySelector(s).textContent = '';
     const tok = info.querySelector('.info-tok'); if (tok) tok.hidden = true;
-    goEl.href = '/contracts'; goEl.textContent = 'See all contracts'; talk.hidden = true;
+    goEl.href = '/jobs'; goEl.textContent = 'See all contracts'; talk.hidden = true;
     return;
   }
   info.querySelector('.info-t').textContent = j.title;

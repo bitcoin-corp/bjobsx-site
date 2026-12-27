@@ -1,5 +1,5 @@
 // Writes data/example-jobs.json from the Kintsugi work log on bwalletx.com: real, finished work by the founder that
-// nobody was paid for, shown on /contracts as examples of what a job looks like. Each one comes from its own contract
+// nobody was paid for, shown on /jobs as examples of what a job looks like. Each one comes from its own contract
 // record, whose hash was stamped on chain; nothing here is typed by hand except which ones to show.
 // Usage: node scripts/build-examples.mjs <path to a bwalletx-site checkout>, then pnpm contracts.
 import { readFileSync, writeFileSync } from 'node:fs';

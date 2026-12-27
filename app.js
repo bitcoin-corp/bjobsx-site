@@ -49,7 +49,7 @@ ${topHTML('home')}
         <div><dt>Minted</dt><dd data-minted title="Records minted on this device">0</dd></div>
         <div data-imp-row hidden><dt>LinkedIn history <small>(this device)</small></dt><dd data-imp></dd></div>
       </dl>
-      <a class="ap-more" href="/contracts">Open contracts <b data-open-n></b></a>
+      <a class="ap-more" href="/jobs">Open contracts <b data-open-n></b></a>
     </section>
     <section class="ap-card ap-box ap-org" id="ap-org" tabindex="-1" aria-labelledby="ap-org-h">
       <h2 id="ap-org-h">${ico('org')} Build</h2>
@@ -71,7 +71,7 @@ ${topHTML('home')}
       <div class="ap-compose-a">
         <a href="${L.feed}" target="_blank" rel="noopener">${ico('pen')}Write a post${ARR}</a>
         <a href="${L.board}" target="_blank" rel="noopener">${ico('room')}The bJobs Board${ARR}</a>
-        <a href="/contracts">${ico('contracts')}All contracts</a>
+        <a href="/jobs">${ico('contracts')}All contracts</a>
         <a class="ap-compose-post" href="${L.post}">${ico('contracts')}Post a job</a>
       </div>
     </section>
@@ -86,7 +86,7 @@ ${topHTML('home')}
     <section class="ap-card ap-box" aria-labelledby="ap-oc-h">
       <h2 id="ap-oc-h">Open contracts</h2>
       <ol class="ap-oc" data-oc><li class="ap-muted">Loading&hellip;</li></ol>
-      <a class="ap-more" href="/contracts">See all contracts &rarr;</a>
+      <a class="ap-more" href="/jobs">See all contracts &rarr;</a>
     </section>
     <section class="ap-card ap-box" aria-labelledby="ap-rooms-h">
       <h2 id="ap-rooms-h">Your contract rooms <span class="ap-coming">Coming</span></h2>
@@ -99,7 +99,7 @@ ${topHTML('home')}
       <a class="ap-more" href="/browse">See everyone &rarr;</a>
     </section>
     <div class="ap-foot">
-      <nav aria-label="Footer"><a href="/contracts">Contracts</a><a href="/post">Post a job</a><a href="/browse">People</a><a href="/studio">Your profile</a><a href="/what-you-can-post">What you can post</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <nav aria-label="Footer"><a href="/jobs">Contracts</a><a href="/post">Post a job</a><a href="/browse">People</a><a href="/studio">Your profile</a><a href="/what-you-can-post">What you can post</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
       ${family()}
       <p>bJobsX · THE BITCOIN CORPORATION LTD, company no. 16735102</p>
     </div>
@@ -160,7 +160,7 @@ function paintContracts() {
   const fn = FILTER_FN[filt];
   const shown = fn ? open.filter(fn) : open.slice(0, 2);
   $('[data-sep-c]').textContent = fn ? FILTERS.find(([k]) => k === filt)[1] : 'New contracts';
-  stream.innerHTML = shown.length ? shown.map(contractCard).join('') : `<p class="ap-card ap-empty">${esc(fn ? FILTER_EMPTY[filt] : 'No open contracts right now.')} <a href="/contracts">See all contracts</a></p>`;
+  stream.innerHTML = shown.length ? shown.map(contractCard).join('') : `<p class="ap-card ap-empty">${esc(fn ? FILTER_EMPTY[filt] : 'No open contracts right now.')} <a href="/jobs">See all contracts</a></p>`;
 }
 
 // ── feed ─────────────────────────────────────────────────────────────────────

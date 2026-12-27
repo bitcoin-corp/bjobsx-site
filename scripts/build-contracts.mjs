@@ -1,7 +1,7 @@
 // Writes the static copies of data/contracts.json into the pages, so they paint (and work without JavaScript)
 // before /api/contracts answers:
 //   index.html     <script type="application/json" id="jobs-data">  the home carousel's first paint
-//   contracts.html between <!-- contracts:SCOPE --> and <!-- /contracts:SCOPE -->  the contract cards
+//   jobs.html between <!-- contracts:SCOPE --> and <!-- /contracts:SCOPE -->  the contract cards
 // Usage: pnpm contracts          (write)
 //        pnpm contracts --check  (exit 1 if a page is out of date; the tests run this)
 // House contracts only: the registry is read live by /api/contracts, never baked in.
@@ -25,7 +25,7 @@ export async function render() {
   if (!re.test(index)) throw new Error('index.html has no #jobs-data block.');
   out['index.html'] = index.replace(re, (_, a, b) => a + snap + b);
 
-  let page = readFileSync(new URL('contracts.html', root), 'utf8');
+  let page = readFileSync(new URL('jobs.html', root), 'utf8');
   const scopes = [...page.matchAll(/<!-- contracts:([^ ]+) -->/g)].map((m) => m[1]);
   const own = scopes.filter((s) => s !== '*');
   for (const scope of scopes) {
@@ -36,7 +36,7 @@ export async function render() {
   // Examples: finished work nobody was paid for (data/example-jobs.json). Never mixed with the contracts above.
   const { examples } = JSON.parse(readFileSync(new URL('data/example-jobs.json', root), 'utf8'));
   page = page.replace(/(<!-- examples -->)[\s\S]*?(<!-- \/examples -->)/, (_, a, b) => `${a}\n${examplesHtml(examples)}\n${b}`);
-  out['contracts.html'] = page;
+  out['jobs.html'] = page;
   return out;
 }
 
