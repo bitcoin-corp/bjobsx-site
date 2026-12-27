@@ -80,8 +80,18 @@
       "permanent": true
     },
     {
+      "source": "/contracts",
+      "destination": "/jobs",
+      "permanent": true
+    },
+    {
+      "source": "/directory",
+      "destination": "/jobs",
+      "permanent": true
+    },
+    {
       "source": "/post",
-      "destination": "https://www.bchatx.com/contracts/new?return=https%3A%2F%2Fbjobsx.com%2Fcontracts",
+      "destination": "https://www.bchatx.com/contracts/new?return=https%3A%2F%2Fbjobsx.com%2Fjobs",
       "permanent": false
     }
   ],

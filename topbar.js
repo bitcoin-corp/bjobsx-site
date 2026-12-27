@@ -70,7 +70,7 @@ export function topHTML(current = '') {
     <nav class="ap-nav" aria-label="Main">
       ${navItem('home', 'Home', '/', current)}
       ${navItem('people', 'People', '/browse', current)}
-      ${navItem('contracts', 'Contracts', '/contracts', current)}
+      ${navItem('contracts', 'Contracts', '/jobs', current)}
       ${navItem('messages', 'Messages', L.msg, current, ' title="Messages · bMessageX"')}
       <button class="ap-nav-i" type="button" data-pop="notes" aria-haspopup="dialog" aria-expanded="false">${ico('bell')}<span>Notifications</span></button>
       <div class="ap-me-w">
@@ -98,7 +98,7 @@ export function tabsHTML(current = '') {
   return `<nav class="ap-tabs" aria-label="Main">
   ${navItem('home', 'Home', '/', current)}
   ${navItem('people', 'People', '/browse', current)}
-  ${navItem('contracts', 'Contracts', '/contracts', current)}
+  ${navItem('contracts', 'Contracts', '/jobs', current)}
   ${navItem('messages', 'Messages', L.msg, current)}
   <button class="ap-nav-i" type="button" data-me-open aria-haspopup="menu" aria-expanded="false">${avatar('ap-av-xs')}<span>Me</span></button>
 </nav>`;
@@ -109,7 +109,7 @@ export function currentFor(path) {
   const p = String(path || '').replace(/\.html$/, '').replace(/\/+$/, '') || '/';
   if (p === '/') return 'home';
   if (p === '/browse' || p.startsWith('/u/')) return 'people';
-  if (p === '/contracts') return 'contracts';
+  if (p === '/jobs') return 'contracts';
   if (p === '/post') return 'post';
   return '';
 }

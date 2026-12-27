@@ -1,6 +1,6 @@
 // GET /api/contracts -> { contracts: [...], updatedAt, registry, postUrl }
 // Every contract on bJobsX, open first, then taken, then done. Feeds the home carousel (polled every 60 s) and
-// /contracts. Each contract: id, ref, version, status, poster {house, name, handle, short}, scope, kind, title, line,
+// /jobs. Each contract: id, ref, version, status, poster {house, name, handle, short}, scope, kind, title, line,
 // pay, time, art | ghost, color, href, go, room, and detail (anchor, area, heading, est, build, done[], claim) when it
 // has full terms. Sources: see api/_contracts.js. postUrl is the "Post a contract" link, or null to hide it.
 // Public and signed-out: no wallet, no cookies.

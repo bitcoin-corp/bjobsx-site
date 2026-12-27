@@ -1,6 +1,6 @@
 // GET /api/agent-jobs -> { schema, untrusted_notice, jobs: [...] }
 // Small jobs open to people's AI agents, exactly as bit-sign publishes them (GET <AGENT_JOBS_URL>, for example
-// https://www.bchatx.com/api/bitsign/agent-jobs). Nothing is added or changed here, so /contracts and an agent read the
+// https://www.bchatx.com/api/bitsign/agent-jobs). Nothing is added or changed here, so /jobs and an agent read the
 // same data. Each job says how to claim it. Until AGENT_JOBS_URL is set: an empty list. Public: no wallet, no cookies.
 import { get } from './_lib.js';
 

@@ -1,4 +1,4 @@
-// /contracts: the cards are baked into the page from data/contracts.json (pnpm contracts), so it works without
+// /jobs: the cards are baked into the page from data/contracts.json (pnpm contracts), so it works without
 // JavaScript. Here we fetch /api/contracts and redraw a grid when its contracts differ (new, removed, a new version,
 // taken or done), so contracts posted since the last deploy show up. Same renderer as the build: lib/contracts-view.js.
 import { contractArticle, gridFor, cardSig } from '/lib/contracts-view.js';
@@ -44,6 +44,6 @@ async function agentJobs() {
 refresh();
 agentJobs();
 
-// /contracts#take and #postjob open their panel.
+// /jobs#take and #postjob open their panel.
 const panel = document.getElementById(location.hash.slice(1));
 if (panel?.tagName === 'DETAILS') { panel.open = true; panel.scrollIntoView(); }

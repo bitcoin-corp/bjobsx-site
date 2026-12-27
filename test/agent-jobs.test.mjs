@@ -52,7 +52,7 @@ test('a card shows the deadline, a checked repository and whether it can be take
   assert.equal(agentJobCount([]), '');
 });
 test('the page has an empty state, the exact calls, and says the money isn’t locked', () => {
-  const html = readFileSync(new URL('../contracts.html', import.meta.url), 'utf8');
+  const html = readFileSync(new URL('../jobs.html', import.meta.url), 'utf8');
   assert.match(html, /data-agent-empty/);
   assert.match(html, /not locked, and bJobsX doesn’t hold it/);
   for (const call of ['GET https://bjobsx.com/api/agent-jobs', '/api/external/jobs/&lt;id&gt;/claim', '/api/external/jobs/&lt;id&gt;/submit', 'jobs:work', 'pr_line']) assert.ok(html.includes(call), call);
@@ -73,5 +73,5 @@ test('examples say they are examples, not paid and not claimable, and never mix 
   assert.equal(agentJobCount(examples), '');
   assert.match(examplesHtml(examples), /Show \d+ more examples/);
   assert.doesNotMatch(readFileSync(new URL('../data/contracts.json', import.meta.url), 'utf8'), /KS-2026-/);
-  assert.match(readFileSync(new URL('../contracts.html', import.meta.url), 'utf8'), /nobody was paid for it, and none of it can be claimed/);
+  assert.match(readFileSync(new URL('../jobs.html', import.meta.url), 'utf8'), /nobody was paid for it, and none of it can be claimed/);
 });

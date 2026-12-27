@@ -1,5 +1,5 @@
 // /post: post a job on bJobsX itself (RB 15 Nov: never bChatX's /room/new). One column of fields, a live preview of
-// the card beside it (the same lib/contracts-view.js card /contracts shows), the draft kept in this browser until it's
+// the card beside it (the same lib/contracts-view.js card /jobs shows), the draft kept in this browser until it's
 // sent. Sending: lib/post-client.js, to the bit-sign registry when CONTRACTS_POST_API is set (GET /api/post-config).
 // Until then the form and preview work fully, and Send says posting opens soon. Nothing pretends to succeed.
 import { esc, normalise, contractArticle, payNotes } from '/lib/contracts-view.js';
