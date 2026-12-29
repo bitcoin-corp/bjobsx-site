@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Post a job · bJobsX</title>
-<meta name="description" content="Post a small, fixed-price job on bJobsX. Pay in BSV, a token or shares in your company. Every post is checked before it goes live.">
+<meta name="description" content="Post a small, fixed-price job on bJobsX. Pay in BSV or a token. Every post is checked before it goes live.">
 <link rel="canonical" href="https://bjobsx.com/post">
 <meta property="og:type" content="website"><meta property="og:url" content="https://bjobsx.com/post"><meta property="og:site_name" content="bJobsX">
-<meta property="og:title" content="Post a job · bJobsX"><meta property="og:description" content="Post a small, fixed-price job. Pay in BSV, a token or shares in your company.">
+<meta property="og:title" content="Post a job · bJobsX"><meta property="og:description" content="Post a small, fixed-price job. Pay in BSV or a token.">
 <meta property="og:image" content="https://bjobsx.com/og-bjobsx-v4.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="bJobsX: small jobs, paid in Bitcoin. A TERRORNODE contract card and a See open jobs button.">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://bjobsx.com/og-bjobsx-v4.png">
 <meta name="theme-color" content="#000000"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -150,12 +150,12 @@
         <h2 id="s-job">The job</h2>
         <div class="fld">
           <div class="lblrow"><label for="f-title">Title</label><span class="count" data-count="title" aria-hidden="true"></span></div>
-          <input type="text" id="f-title" name="title" maxlength="140" autocomplete="off" placeholder="For example: Gamepad support" aria-describedby="err-title">
+          <input type="text" id="f-title" name="title" maxlength="80" autocomplete="off" placeholder="For example: Gamepad support" aria-describedby="err-title">
           <p class="err" id="err-title" hidden></p>
         </div>
         <div class="fld">
           <div class="lblrow"><label for="f-summary">One-line summary</label><span class="count" data-count="summary" aria-hidden="true"></span></div>
-          <input type="text" id="f-summary" name="summary" maxlength="300" autocomplete="off" placeholder="What the contractor builds, in one line" aria-describedby="hint-summary err-summary">
+          <input type="text" id="f-summary" name="summary" maxlength="160" autocomplete="off" placeholder="What the contractor builds, in one line" aria-describedby="hint-summary err-summary">
           <p class="hint" id="hint-summary">Shown on the card under the title.</p>
           <p class="err" id="err-summary" hidden></p>
         </div>
@@ -195,7 +195,7 @@
 
       <section class="pf-sec" aria-labelledby="s-pay">
         <h2 id="s-pay">Pay</h2>
-        <p class="hint">One part or more: BSV, a token or shares in your company. The card shows them exactly as you enter them. bJobsX never values them.</p>
+        <p class="hint">One part of each kind: BSV<span id="payKinds"> or a token</span>. The card shows them exactly as you enter them. bJobsX never values them.</p>
         <div class="parts" id="f-pay" tabindex="-1" aria-describedby="err-pay"></div>
         <p class="err" id="err-pay" hidden></p>
         <button type="button" class="btn btn-ghost add" id="addPart">Add a part</button>
@@ -212,7 +212,8 @@
           </div>
         </fieldset>
         <div class="fld">
-          <label class="opt"><input type="checkbox" name="adult" id="f-adult"><span><b>18+ adult work</b><span>18+ posts are hidden until age checks exist</span></span></label>
+          <label class="opt"><input type="checkbox" name="adult" id="f-adult" aria-describedby="err-adult"><span><b>18+ adult work</b><span>18+ jobs can't be posted.</span></span></label>
+          <p class="err" id="err-adult" hidden></p>
         </div>
       </section>
 
@@ -279,6 +280,10 @@
         <div class="fld">
           <label class="opt"><input type="checkbox" name="readRules" id="f-readRules" aria-describedby="err-readRules"><span><b>I've read <a href="/what-you-can-post" target="_blank" rel="noopener">What you can post</a></b><span>The post follows those rules and the law.</span></span></label>
           <p class="err" id="err-readRules" hidden></p>
+        </div>
+        <div class="fld">
+          <label class="opt"><input type="checkbox" name="over18" id="f-over18" aria-describedby="err-over18"><span><b>I'm 18 or over</b></span></label>
+          <p class="err" id="err-over18" hidden></p>
         </div>
         <div class="connect" id="connectBox" hidden><p>Connect bWalletX before you send. You post as yourself, and you pay the contractor from it.</p><span data-bwx></span></div>
         <div id="needs"></div>

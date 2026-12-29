@@ -3,7 +3,7 @@
 // sent. Sending: lib/post-client.js, to the bit-sign registry when CONTRACTS_POST_API is set (GET /api/post-config).
 // Until then the form and preview work fully, and Send says posting opens soon. Nothing pretends to succeed.
 import { esc, normalise, contractArticle, payNotes } from '/lib/contracts-view.js';
-import { emptyDraft, emptyPart, cleanDraft, validate, toRow, MAX_PARTS, LIMITS, ADULT_LINE } from '/lib/post-form.js';
+import { emptyDraft, emptyPart, cleanDraft, validate, toRow, PAY_TYPES, LIMITS, ADULT_LINE } from '/lib/post-form.js';
 import { createPostClient } from '/lib/post-client.js';
 import { mdToHtml } from '/lib/md.js';
 
@@ -15,7 +15,13 @@ const errFor = (name) => 'err-' + name.replace(/\./g, '-');
 
 const lsGet = () => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch { return null; } };
 const lsSet = (v) => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify(v)); } catch {} };
-const lsDel = () => { try { localStorage.removeItem(DRAFT_KEY); } catch {} };
+const lsDel = () => { try { localStorage.removeItem(DRAFT_KEY); localStorage.removeItem(SENT_KEY); } catch {} };
+// The signed job we never got an answer for. Kept past a reload, so sending again sends that one.
+const SENT_KEY = 'bjx-post-sent';
+const kept = {
+  get: () => { try { const v = JSON.parse(localStorage.getItem(SENT_KEY) || 'null'); return v && typeof v.post === 'string' && typeof v.at === 'string' && typeof v.identity_key === 'string' && Array.isArray(v.signature) ? v : null; } catch { return null; } },
+  set: (v) => { try { if (v) localStorage.setItem(SENT_KEY, JSON.stringify(v)); else localStorage.removeItem(SENT_KEY); } catch {} },
+};
 
 let d = cleanDraft(lsGet());
 let tried = false;
@@ -24,14 +30,25 @@ let veriffUrl = 'https://www.bchatx.com/kyc';
 let client = createPostClient({});
 const configP = fetch('/api/post-config', { headers: { accept: 'application/json' } })
   .then((r) => (r.ok ? r.json() : null))
-  .then((c) => { if (c) { client = createPostClient({ base: c.postApi }); if (c.veriffUrl) veriffUrl = c.veriffUrl; } })
-  .catch(() => {});
+  .then((c) => { if (c) { client = createPostClient({ base: c.postApi, kept }); if (c.veriffUrl) veriffUrl = c.veriffUrl; } return !!(c && c.equity); })
+  .catch(() => false);
 
-// ?pay=equity (from "Offer equity for work"): make sure the pay has a shares part.
-if (new URLSearchParams(location.search).get('pay') === 'equity' && !d.pay.some((p) => p.type === 'equity')) {
-  const blank = d.pay.length === 1 && d.pay[0].type === 'bsv' && !d.pay[0].amount;
-  if (blank) d.pay = [emptyPart('equity')];
-  else if (d.pay.length < MAX_PARTS) d.pay.push(emptyPart('equity'));
+// Pay in shares (?pay=equity asks for it) is offered only where /api/post-config says so. Off: a saved draft loses that part.
+let equity = d.pay.some((p) => p.type === 'equity'); // until the config answers
+const wantsEquity = new URLSearchParams(location.search).get('pay') === 'equity';
+function offerEquity(on) {
+  equity = on;
+  $('payKinds').textContent = on ? ', a token or shares in your company' : ' or a token';
+  if (!on) {
+    const had = d.pay.length;
+    d.pay = d.pay.filter((p) => p.type !== 'equity');
+    if (!d.pay.length) d.pay = [emptyPart()];
+    if (wantsEquity || had !== d.pay.length) say('Paying in shares isn’t open. You can pay in BSV or a token.');
+  } else if (wantsEquity && !d.pay.some((p) => p.type === 'equity')) {
+    const blank = d.pay.length === 1 && d.pay[0].type === 'bsv' && !d.pay[0].amount;
+    if (blank) d.pay = [emptyPart('equity')];
+    else d.pay.push(emptyPart('equity'));
+  }
 }
 
 // ── pay parts ────────────────────────────────────────────────────────────────
@@ -41,17 +58,20 @@ function textField(name, label, value, { hint = '', placeholder = '', max = 60, 
   const input = `<input type="text" id="${id}" name="${name}" value="${esc(value)}" maxlength="${max}" autocomplete="off"${mode ? ` inputmode="${mode}"` : ''} placeholder="${esc(placeholder)}"${disabled ? ' disabled' : ''} aria-describedby="${[hid, err].filter(Boolean).join(' ')}">`;
   return `<div class="fld"><label for="${id}">${label}</label>${suffix ? `<div class="amt">${input}<i aria-hidden="true">${esc(suffix)}</i></div>` : input}${hint ? `<p class="hint" id="${hid}">${hint}</p>` : ''}<p class="err" id="${err}" hidden></p></div>`;
 }
+/** The kinds of pay on offer that no part uses yet: one part of each. */
+const unused = () => PAY_TYPES.filter((t) => (t !== 'equity' || equity) && !d.pay.some((p) => p.type === t));
 function partHTML(p, i) {
   const n = i + 1, k = (f) => `pay.${i}.${f}`;
-  const opts = Object.entries(TYPE_LABEL).map(([v, t]) => `<option value="${v}"${p.type === v ? ' selected' : ''}>${t}</option>`).join('');
+  const opts = Object.entries(TYPE_LABEL).filter(([v]) => v === p.type || unused().includes(v)).map(([v, t]) => `<option value="${v}"${p.type === v ? ' selected' : ''}>${t}</option>`).join('');
   let body = '';
   if (p.type === 'token') {
     body = `<div class="two">${textField(k('ticker'), 'Ticker', p.ticker, { placeholder: '$ACME', max: LIMITS.ticker })}${textField(k('amount'), 'Amount', p.terms ? '' : p.amount, { placeholder: '50,000', max: LIMITS.amount, mode: 'decimal', disabled: p.terms })}</div>
       <label class="opt" style="margin-top:10px"><input type="checkbox" name="${k('terms')}" id="${idFor(k('terms'))}"${p.terms ? ' checked' : ''}><span><b>Terms given to the chosen contractor</b><span>No amount on the card. You agree it with them in the room.</span></span></label>`;
   } else if (p.type === 'equity') {
     body = `${textField(k('company'), 'Company name', p.company, { placeholder: 'Acme Widgets Ltd', max: LIMITS.company })}
-      ${textField(k('number'), 'Companies House number', p.number, { placeholder: '16735102', max: LIMITS.number })}
-      <p class="hint">No share count or percentage here. You give those terms to the chosen contractor, privately, in the room.</p>`;
+${textField(k('room'), 'Your company’s room on bChatX', p.room, { placeholder: '$ACME', max: LIMITS.room, hint: 'Shares can only be offered from a registered company’s own room.' })}
+      <div class="fld"><label for="${idFor(k('authority'))}">How you speak for the company</label><select id="${idFor(k('authority'))}" name="${k('authority')}" aria-describedby="${errFor(k('authority'))}"><option value="">Choose one</option>${[['director', 'I’m a director of the company'], ['authorised', 'The company has authorised me to offer its shares']].map(([v, l]) => `<option value="${v}"${p.authority === v ? ' selected' : ''}>${l}</option>`).join('')}</select><p class="err" id="${errFor(k('authority'))}" hidden></p></div>
+      <p class="hint">No share count, percentage, price or valuation here. You give those terms to the chosen contractor, privately, in the room.</p>`;
   } else {
     body = textField(k('amount'), 'Amount', p.amount, { placeholder: '0.5', max: LIMITS.amount, suffix: 'BSV', mode: 'decimal' });
   }
@@ -61,12 +81,12 @@ function partHTML(p, i) {
 }
 function drawParts() {
   $('f-pay').innerHTML = d.pay.map(partHTML).join('');
-  $('addPart').hidden = d.pay.length >= MAX_PARTS;
+  $('addPart').hidden = !unused().length;
 }
 
 // ── form <-> draft ───────────────────────────────────────────────────────────
 const TEXT = ['title', 'summary', 'description', 'category', 'doneWhen', 'time', 'licence', 'law', 'promoText'];
-const CHECK = ['adult', 'promotes', 'promoLawful', 'readRules'];
+const CHECK = ['adult', 'promotes', 'promoLawful', 'readRules', 'over18'];
 function fill() {
   for (const k of TEXT) form.elements[k].value = d[k];
   for (const k of CHECK) form.elements[k].checked = d[k];
@@ -82,7 +102,7 @@ function read() {
     const v = (f) => form.elements[`pay.${i}.${f}`];
     const type = v('type').value;
     if (type === 'token') return { type, ticker: v('ticker').value, amount: v('amount').value, terms: v('terms').checked };
-    if (type === 'equity') return { type, company: v('company').value, number: v('number').value };
+    if (type === 'equity') return { type, company: v('company').value, room: v('room').value, authority: v('authority').value };
     return { type: 'bsv', amount: v('amount').value };
   });
   const ln = form.elements.legalName, uk = form.elements.ukResident;
@@ -154,7 +174,7 @@ const NEEDS = {
   veriff: () => `<li><b>Check your ID with Veriff</b><span>A one-off ID check, with a sanctions check, before your first contract goes live.</span><a class="btn btn-ghost" href="${esc(veriffUrl)}" target="_blank" rel="noopener">Start the ID check</a></li>`,
   legal_name: () => `<li><label class="lbl" for="f-legalName">Your full legal name</label><span>As on your ID. It goes on your contract cards.</span><input type="text" id="f-legalName" name="legalName" maxlength="${LIMITS.legalName}" autocomplete="name" value="${esc(d.legalName)}"></li>`,
   uk_resident: () => `<li><b>You live in the UK</b><span>For the beta, posters must live in the UK. Contractors can be anywhere.</span><label class="opt"><input type="checkbox" name="ukResident" id="f-ukResident"${d.ukResident ? ' checked' : ''}><span><b>I live in the UK</b></span></label></li>`,
-  companies_house: () => { const i = d.pay.findIndex((p) => p.type === 'equity'); return `<li><b>Check the company</b><span>We couldn't match the company in your pay with Companies House. Check its name and number.</span>${i >= 0 ? `<button type="button" class="btn btn-ghost" data-go="${idFor(`pay.${i}.number`)}">Go to the company</button>` : ''}</li>`; },
+  companies_house: () => { const i = d.pay.findIndex((p) => p.type === 'equity'); return `<li><b>Check the company</b><span>We couldn't match the company in your pay with Companies House. Check its room.</span>${i >= 0 ? `<button type="button" class="btn btn-ghost" data-go="${idFor(`pay.${i}.room`)}">Go to the company</button>` : ''}</li>`; },
 };
 const NEED_OTHER = (code) => `<li><b>One more step</b><span>${esc(code.replace(/_/g, ' '))}. Ask b in bWalletX if you're not sure what to do.</span></li>`;
 function showNeeds(needs) {
@@ -193,9 +213,15 @@ form.addEventListener('submit', async (e) => {
     $('connectBox').querySelector('button,a')?.focus();
     return;
   }
+  // Asked before the wallet, so it signs once.
+  const first = [...(d.legalName.trim() ? [] : ['legal_name']), ...(d.ukResident ? [] : ['uk_resident'])];
+  if (first.length) return showNeeds(first);
   const btn = $('send');
   btn.disabled = true; btn.classList.add('busy'); btn.textContent = 'Sending…'; say('');
-  const r = await client.submit(d, who);
+  // The account the card shows. The wallet may have another one open by now: then nothing is signed (lib/post-client.js).
+  const shown = who.identityKey;
+  const wallet = await window.bjxWallet?.().catch(() => null);
+  const r = await client.submit(d, { wallet, origin: location.origin, identityKey: shown });
   btn.disabled = false; btn.classList.remove('busy'); btn.textContent = 'Send for review';
   if (r.ok) return sent(r.id);
   $('needs').innerHTML = '';
@@ -238,9 +264,8 @@ $('f-pay').addEventListener('click', (e) => {
   ($('f-pay').querySelector('select') || $('addPart')).focus();
 });
 $('addPart').addEventListener('click', () => {
-  read(); if (d.pay.length >= MAX_PARTS) return;
-  const used = new Set(d.pay.map((p) => p.type));
-  d.pay.push(emptyPart(['bsv', 'token', 'equity'].find((t) => !used.has(t)) || 'bsv'));
+  read(); const [next] = unused(); if (!next) return;
+  d.pay.push(emptyPart(next));
   drawParts(); onEdit(); $(idFor(`pay.${d.pay.length - 1}.type`)).focus();
 });
 let clearArm = 0;
@@ -267,5 +292,6 @@ document.addEventListener('bjobsx-wallet', (e) => { who = { identityKey: e.detai
 
 fill();
 paint();
+configP.then((on) => { read(); const was = equity; offerEquity(on); if (was !== on || wantsEquity) { fill(); paint(); save(); } });
 // bwx.js learns the session and the $name a moment after load.
 setTimeout(paint, 1200); setTimeout(paint, 4000);
