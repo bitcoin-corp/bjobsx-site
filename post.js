@@ -3,7 +3,7 @@
 // sent. Sending: lib/post-client.js, to the bit-sign registry when CONTRACTS_POST_API is set (GET /api/post-config).
 // Until then the form and preview work fully, and Send says posting opens soon. Nothing pretends to succeed.
 import { esc, normalise, contractArticle, payNotes } from '/lib/contracts-view.js';
-import { emptyDraft, emptyPart, cleanDraft, validate, toRow, PAY_TYPES, LIMITS, ADULT_LINE } from '/lib/post-form.js';
+import { emptyDraft, emptyPart, cleanDraft, validate, toRow, PAY_TYPES, LIMITS, OFFER_TICK, ADULT_LINE } from '/lib/post-form.js';
 import { createPostClient } from '/lib/post-client.js';
 import { mdToHtml } from '/lib/md.js';
 
@@ -69,8 +69,8 @@ function partHTML(p, i) {
       <label class="opt" style="margin-top:10px"><input type="checkbox" name="${k('terms')}" id="${idFor(k('terms'))}"${p.terms ? ' checked' : ''}><span><b>Terms given to the chosen contractor</b><span>No amount on the card. You agree it with them in the room.</span></span></label>`;
   } else if (p.type === 'equity') {
     body = `${textField(k('company'), 'Company name', p.company, { placeholder: 'Acme Widgets Ltd', max: LIMITS.company })}
-${textField(k('room'), 'Your company’s room on bChatX', p.room, { placeholder: '$ACME', max: LIMITS.room, hint: 'Shares can only be offered from a registered company’s own room.' })}
-      <div class="fld"><label for="${idFor(k('authority'))}">How you speak for the company</label><select id="${idFor(k('authority'))}" name="${k('authority')}" aria-describedby="${errFor(k('authority'))}"><option value="">Choose one</option>${[['director', 'I’m a director of the company'], ['authorised', 'The company has authorised me to offer its shares']].map(([v, l]) => `<option value="${v}"${p.authority === v ? ' selected' : ''}>${l}</option>`).join('')}</select><p class="err" id="${errFor(k('authority'))}" hidden></p></div>
+${textField(k('number'), 'Company number', p.number, { placeholder: '01234567', max: LIMITS.number, hint: 'UK companies only. We check that Companies House has it as active, with this name.' })}
+      <div class="fld"><label class="opt"><input type="checkbox" name="${k('confirmed')}" id="${idFor(k('confirmed'))}"${p.confirmed ? ' checked' : ''} aria-describedby="${errFor(k('confirmed'))}"><span><b>${OFFER_TICK}</b></span></label><p class="err" id="${errFor(k('confirmed'))}" hidden></p></div>
       <p class="hint">No share count, percentage, price or valuation here. You give those terms to the chosen contractor, privately, in the room.</p>`;
   } else {
     body = textField(k('amount'), 'Amount', p.amount, { placeholder: '0.5', max: LIMITS.amount, suffix: 'BSV', mode: 'decimal' });
@@ -102,7 +102,7 @@ function read() {
     const v = (f) => form.elements[`pay.${i}.${f}`];
     const type = v('type').value;
     if (type === 'token') return { type, ticker: v('ticker').value, amount: v('amount').value, terms: v('terms').checked };
-    if (type === 'equity') return { type, company: v('company').value, room: v('room').value, authority: v('authority').value };
+    if (type === 'equity') return { type, company: v('company').value, number: v('number').value, confirmed: v('confirmed').checked };
     return { type: 'bsv', amount: v('amount').value };
   });
   const ln = form.elements.legalName, uk = form.elements.ukResident;
@@ -174,7 +174,7 @@ const NEEDS = {
   veriff: () => `<li><b>Check your ID with Veriff</b><span>A one-off ID check, with a sanctions check, before your first contract goes live.</span><a class="btn btn-ghost" href="${esc(veriffUrl)}" target="_blank" rel="noopener">Start the ID check</a></li>`,
   legal_name: () => `<li><label class="lbl" for="f-legalName">Your full legal name</label><span>As on your ID. It goes on your contract cards.</span><input type="text" id="f-legalName" name="legalName" maxlength="${LIMITS.legalName}" autocomplete="name" value="${esc(d.legalName)}"></li>`,
   uk_resident: () => `<li><b>You live in the UK</b><span>For the beta, posters must live in the UK. Contractors can be anywhere.</span><label class="opt"><input type="checkbox" name="ukResident" id="f-ukResident"${d.ukResident ? ' checked' : ''}><span><b>I live in the UK</b></span></label></li>`,
-  companies_house: () => { const i = d.pay.findIndex((p) => p.type === 'equity'); return `<li><b>Check the company</b><span>We couldn't match the company in your pay with Companies House. Check its room.</span>${i >= 0 ? `<button type="button" class="btn btn-ghost" data-go="${idFor(`pay.${i}.room`)}">Go to the company</button>` : ''}</li>`; },
+  companies_house: () => { const i = d.pay.findIndex((p) => p.type === 'equity'); return `<li><b>Check the company</b><span>We couldn't match the company in your pay with Companies House. Check its name and number.</span>${i >= 0 ? `<button type="button" class="btn btn-ghost" data-go="${idFor(`pay.${i}.number`)}">Go to the company</button>` : ''}</li>`; },
 };
 const NEED_OTHER = (code) => `<li><b>One more step</b><span>${esc(code.replace(/_/g, ' '))}. Ask b in bWalletX if you're not sure what to do.</span></li>`;
 function showNeeds(needs) {
