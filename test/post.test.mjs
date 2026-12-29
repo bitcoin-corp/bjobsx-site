@@ -2,10 +2,12 @@
 // (lib/md.js) and the client that sends a job to the bit-sign registry (lib/post-client.js).
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyDraft, cleanDraft, validate, toRow, toPayload, fieldFromApi, normTicker, MSG, CATEGORIES } from '../lib/post-form.js';
+import { readFileSync } from 'node:fs';
+import { emptyDraft, cleanDraft, validate, toRow, toPayload, fieldFromApi, normTicker, MSG, MAX_PARTS, CATEGORIES } from '../lib/post-form.js';
 import { createPostClient, submit, endpoint, mapResponse } from '../lib/post-client.js';
 import { postSignIn } from '../lib/post-sign.js';
 import { normalise, contractArticle, payNotes, TOKEN_PAY_NOTE } from '../lib/contracts-view.js';
+import { hasShareTerms } from '../lib/share-terms.js';
 import { mdToHtml, mdToText } from '../lib/md.js';
 import configHandler, { postConfig, DEFAULT_VERIFF_URL } from '../api/post-config.js';
 
@@ -60,14 +62,27 @@ test('licence, law, promotion and the rules box', () => {
 });
 
 test('pay in shares: no percentage, share count, price or valuation in anything the public reads', () => {
-  for (const words of ['5% of the company', '5 per cent', '1,000 shares', '10k shares', 'at a £2m valuation', 'worth $500', 'share price of 2']) for (const k of ['title', 'summary', 'description', 'doneWhen']) assert.equal(validate({ ...good(), [k]: words })[k], MSG.shareTerms, `${k}: ${words}`);
+  const { terms, fine } = JSON.parse(readFileSync(new URL('./share-terms.json', import.meta.url), 'utf8')), all = { ...good(), ip: 'licence', licence: 'MIT', promotes: true, promoBasis: 'exempt', promoText: 'Article 19', promoLawful: true };
+  for (const k of ['title', 'summary', 'description', 'doneWhen', 'time', 'law', 'licence', 'promoText']) {
+    for (const words of [...terms.map((x) => x.replace('\n', '')), '10,000 sh<i></i>ares']) assert.equal(validate({ ...all, [k]: words })[k], MSG.shareTerms, `${k}: ${words}`);
+    for (const words of fine) assert.deepEqual(validate({ ...all, [k]: words }), {}, `${k}: ${words}`);
+  }
   assert.equal(validate({ ...good(), pay: [{ type: 'bsv', amount: '1' }], description: 'Make it 5% faster' }).description, undefined, 'other pay: any words');
 });
 
-test('a draft from localStorage is cleaned: unknown fields and types dropped, at most four pay parts', () => {
+test('share terms: the worst text at full length takes under 50 ms', () => {
+  hasShareTerms('1 a-a '.repeat(5000));
+  for (const x of ['1', '1,', '1 ', ' ', 'a-', 'a ', '1 a-a ', 'half of a ', 'shares - ', 'worth a ', 'million ', '<', '1<']) {
+    const text = x.repeat(3000).slice(0, 2999) + '!', t = performance.now(); hasShareTerms(text);
+    assert.ok(performance.now() - t < 50, `${x}: ${performance.now() - t} ms`);
+  }
+});
+
+test('a draft from localStorage is cleaned: unknown fields and types dropped, one pay part of each kind', () => {
   const d = cleanDraft({ title: 'x'.repeat(500), category: 'Gambling', takers: 'everyone', adult: 'yes', pay: [{ type: 'equity', company: 'A', shares: 5000, pct: 5 }, null, { type: 'evil' }, {}, {}, {}], hack: '<script>' });
   assert.equal(d.title.length, 80); assert.equal(d.category, ''); assert.equal(d.takers, 'open'); assert.equal(d.adult, false);
-  assert.equal(d.pay.length, 3);
+  assert.deepEqual(d.pay.map((p) => p.type), ['equity', 'bsv']);
+  assert.equal(MAX_PARTS, 3); assert.equal(validate({ ...good(), pay: [{ type: 'bsv', amount: '1' }, { type: 'bsv', amount: '2' }] }).pay, MSG.payTwice);
   assert.deepEqual(d.pay[0], { type: 'equity', company: 'A', room: '', authority: '' });
   assert.ok(!('hack' in d));
   assert.deepEqual(cleanDraft(null), emptyDraft());
@@ -134,7 +149,7 @@ test('client: no base URL -> nothing is sent, ever', async () => {
 const KEY = '02' + 'ab'.repeat(32);
 const asked = [];
 const wallet = { getPublicKey: async () => ({ publicKey: KEY }), createSignature: async (a) => { asked.push(a); return { signature: [48, 6, 2, 1, 1, 2, 1, 1] }; } };
-const who = { wallet, origin: 'https://bjobsx.com' };
+const who = { wallet, origin: 'https://bjobsx.com', identityKey: KEY };
 
 test('client: the wallet signs the job, no cookie goes with it, and ok / errors / needs are mapped', async () => {
   const path = '/api/bitsign/contracts/from-bjobsx';
@@ -171,6 +186,35 @@ test('client: the wallet signs the job, no cookie goes with it, and ok / errors 
   assert.match((await createPostClient({ base, fetch: reply(500, { error: 'Registry down.' }) }).submit(good(), who)).error, /Registry down/);
   assert.match((await createPostClient({ base, fetch: reply(200, {}) }).submit(good(), who)).error, /didn’t confirm/);
   assert.match((await createPostClient({ base, fetch: async () => { throw new Error('offline'); } }).submit(good(), who)).error, /couldn’t reach/);
+});
+
+test('client: the account the page shows is the one that signs, or nothing is sent', async () => {
+  let calls = 0; const c = createPostClient({ base: 'https://r.test', fetch: async () => { calls++; return new Response('{"id":"x"}', { status: 201 }); } }), before = asked.length;
+  for (const identityKey of ['03' + 'cd'.repeat(32), null, undefined]) assert.match((await c.submit(good(), { ...who, identityKey })).error, /different account open/);
+  assert.deepEqual([calls, asked.length], [0, before], 'not even asked to sign');
+  let n = 0; const swaps = { ...wallet, getPublicKey: async () => ({ publicKey: n++ ? '03' + 'cd'.repeat(32) : KEY }) };
+  assert.match((await c.submit(good(), { ...who, wallet: swaps })).error, /account changed/); assert.equal(calls, 0, 'changed while signing');
+  assert.equal((await c.submit(good(), { ...who, identityKey: KEY.toUpperCase() })).ok, true);
+});
+
+test('client: no answer -> the same signed job goes again, never a second signature', async () => {
+  const sent = []; let next; const c = createPostClient({ base: 'https://r.test', timeoutMs: 20, fetch: async (u, init) => { sent.push(init.body); return next(init); } });
+  const json = (status, body) => async () => new Response(JSON.stringify(body), { status }), signs = () => asked.length, first = signs();
+  next = (init) => new Promise((_, no) => init.signal.addEventListener('abort', () => no(new Error('aborted'))));
+  assert.match((await c.submit(good(), who)).error, /couldn’t reach/);
+  for (const n of [json(502, null), json(200, {}), json(429, { error: 'Later.' })]) { next = n; assert.ok((await c.submit(good(), who)).error); }
+  next = json(200, { ok: true, id: 'BJ-1', status: 'pending_review' }); assert.equal((await c.submit(good(), who)).id, 'BJ-1');
+  assert.equal(new Set(sent).size, 1); assert.equal(signs(), first + 1);
+  await c.submit(good(), who); assert.equal(signs(), first + 2, 'once answered, the next is a new job');
+  next = json(502, null); await c.submit(good(), who); const was = signs(); await c.submit({ ...good(), title: 'Something else' }, who); assert.equal(signs(), was + 1, 'a changed job is signed anew');
+  next = async (init) => (JSON.parse(init.body).at === 'old' ? new Response('{"error":"That took too long.","expired":true}', { status: 400 }) : new Response('{"id":"BJ-2"}', { status: 201 }));
+  let held = { post: JSON.stringify(toPayload(good())), identity_key: KEY, at: 'old', signature: [1] }; const late = createPostClient({ base: 'https://r.test', kept: { get: () => held, set: (v) => { held = v; } }, fetch: async (u, init) => next(init) });
+  assert.equal((await late.submit(good(), who)).id, 'BJ-2', 'too old and never filed: signed again'); assert.equal(held, null);
+});
+
+test('the page and its share text offer no shares (they are off)', () => {
+  const head = readFileSync(new URL('../post.html', import.meta.url), 'utf8').split('</head>')[0];
+  assert.doesNotMatch(head, /share[sd]? in|equity/i); assert.equal(head.match(/Pay in BSV or a token\./g).length, 2);
 });
 
 // The same text as bit-sign builds (src/lib/bjobs-post.ts; bjobs-post-selftest.mts holds this very example).
