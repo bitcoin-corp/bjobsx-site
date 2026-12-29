@@ -93,7 +93,7 @@ test('Connect from the header on /post stays on /post (the draft is open)', () =
 
 test('What you can post: the approved body, no draft header or editorial notes', () => {
   const page = read('what-you-can-post.html');
-  for (const s of ['Work you can post', 'Testing your own systems:', 'Until bJobsX has age checks, 18+ posts are seen only by you and our moderators.', 'unless you say the promotion is approved by an FCA-authorised firm or is exempt', 'For the beta, you must live in the UK to post.', 'bCorp never holds the money.', "Posted and paid by &lt;legal name&gt; ($handle). bCorp runs bJobsX and isn't a party", 'Monday to Friday, 09:00–17:30 UK time.', 'with "Appeal" in the subject']) assert.ok(page.includes(s), s);
+  for (const s of ['Work you can post', 'Testing your own systems:', '18+ jobs can\'t be posted.', 'unless you say the promotion is approved by an FCA-authorised firm or is exempt', 'For the beta, you must live in the UK to post.', 'bCorp never holds the money.', "Posted and paid by &lt;legal name&gt; ($handle). bCorp runs bJobsX and isn't a party", 'Monday to Friday, 09:00–17:30 UK time.', 'with "Appeal" in the subject']) assert.ok(page.includes(s), s);
   for (const s of ['DRAFT', 'CEO review', 'RULING-2026', '§7', 'bit-sign #715']) assert.ok(!page.includes(s), s);
 });
 
