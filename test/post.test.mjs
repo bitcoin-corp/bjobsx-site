@@ -3,7 +3,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { emptyDraft, cleanDraft, validate, toRow, toPayload, fieldFromApi, normTicker, MSG, MAX_PARTS, CATEGORIES } from '../lib/post-form.js';
+import { emptyDraft, cleanDraft, validate, toRow, toPayload, fieldFromApi, normTicker, MSG, MAX_PARTS, OFFER_TICK, CATEGORIES } from '../lib/post-form.js';
 import { createPostClient, submit, endpoint, mapResponse } from '../lib/post-client.js';
 import { postSignIn } from '../lib/post-sign.js';
 import { normalise, contractArticle, payNotes, TOKEN_PAY_NOTE } from '../lib/contracts-view.js';
@@ -18,7 +18,7 @@ const good = () => ({
   ...emptyDraft(),
   title: 'Checkout flow for a shop', summary: 'A two-step checkout with BRC-100 pay.', description: 'Build **it**.\n\n- `src/checkout/`',
   category: 'Software', doneWhen: 'A test wallet can buy one item.', time: 'About 3 hours',
-  pay: [{ type: 'bsv', amount: '0.5' }, { type: 'equity', company: 'Acme Widgets Ltd', room: 'acme', authority: 'director' }],
+  pay: [{ type: 'bsv', amount: '0.5' }, { type: 'equity', company: 'Acme Widgets Ltd', number: '123 4567', confirmed: true }],
   readRules: true, over18: true,
 });
 const card = (d, who = {}) => contractArticle(normalise(toRow(d, who)));
@@ -33,7 +33,7 @@ test('a new form: one empty BSV part, open to all, IP assigned, English law; eve
   assert.deepEqual(validate(good()), {});
 });
 
-test('pay checks: BSV amount, token ticker and amount (or terms), company name, room and authority', () => {
+test('pay checks: BSV amount, token ticker and amount (or terms), company name, UK number and the promise', () => {
   const v = (pay) => validate({ ...good(), pay });
   assert.equal(v([])['pay'], MSG.pay);
   assert.equal(v([{ type: 'bsv', amount: '0' }])['pay.0.amount'], MSG.bsv);
@@ -43,10 +43,12 @@ test('pay checks: BSV amount, token ticker and amount (or terms), company name, 
   assert.equal(v([{ type: 'token', ticker: '$ACME', amount: '' }])['pay.0.amount'], MSG.tokenAmount);
   assert.deepEqual(v([{ type: 'token', ticker: 'acme', amount: '50,000' }]), {});
   assert.deepEqual(v([{ type: 'token', ticker: '$ACME', amount: '', terms: true }]), {});
-  assert.equal(v([{ type: 'equity', company: '', room: 'acme', authority: 'director' }])['pay.0.company'], MSG.company);
-  assert.equal(v([{ type: 'equity', company: 'Acme Ltd (5%)', room: 'acme', authority: 'director' }])['pay.0.company'], MSG.companyTerms);
-  const eq = v([{ type: 'equity', company: 'Acme Ltd', room: 'a b', authority: '' }]);
-  assert.deepEqual([eq['pay.0.room'], eq['pay.0.authority']], [MSG.room, MSG.authority]);
+  assert.equal(v([{ type: 'equity', company: '', number: '1234567', confirmed: true }])['pay.0.company'], MSG.company);
+  assert.equal(v([{ type: 'equity', company: 'Acme Ltd (5%)', number: '1234567', confirmed: true }])['pay.0.company'], MSG.companyTerms);
+  const eq = v([{ type: 'equity', company: 'Acme Ltd', number: 'HRB 1234', confirmed: 'yes' }]);
+  assert.deepEqual([eq['pay.0.number'], eq['pay.0.confirmed']], [MSG.number, MSG.confirmed]);
+  for (const number of ['0', '', '123456789']) assert.equal(v([{ type: 'equity', company: 'Acme Ltd', number, confirmed: true }])['pay.0.number'], MSG.number, number);
+  assert.deepEqual(v([{ type: 'equity', company: 'Acme Ltd', number: 'sc123456', confirmed: true }]), {});
   assert.equal(normTicker(' acme '), '$ACME');
 });
 
@@ -83,7 +85,7 @@ test('a draft from localStorage is cleaned: unknown fields and types dropped, on
   assert.equal(d.title.length, 80); assert.equal(d.category, ''); assert.equal(d.takers, 'open'); assert.equal(d.adult, false);
   assert.deepEqual(d.pay.map((p) => p.type), ['equity', 'bsv']);
   assert.equal(MAX_PARTS, 3); assert.equal(validate({ ...good(), pay: [{ type: 'bsv', amount: '1' }, { type: 'bsv', amount: '2' }] }).pay, MSG.payTwice);
-  assert.deepEqual(d.pay[0], { type: 'equity', company: 'A', room: '', authority: '' });
+  assert.deepEqual(d.pay[0], { type: 'equity', company: 'A', number: '', confirmed: false });
   assert.ok(!('hack' in d));
   assert.deepEqual(cleanDraft(null), emptyDraft());
 });
@@ -112,13 +114,13 @@ test('preview: token pay shows the token notice; "terms given" when there is no 
   assert.ok(terms.includes(TOKEN_PAY_NOTE));
   const empty = card(emptyDraft());
   assert.ok(empty.includes('Your job title') && empty.includes('… BSV') && empty.includes('Posted and paid by Your legal name.'));
-  const eq = normalise(toRow({ ...emptyDraft(), pay: [{ type: 'equity', company: '', room: '', authority: '' }] }));
+  const eq = normalise(toRow({ ...emptyDraft(), pay: [{ type: 'equity', company: '', number: '', confirmed: false }] }));
   assert.deepEqual(payNotes(eq), ["Pay includes shares in the company. Terms are given to the chosen contractor. bCorp doesn't value or endorse them."]);
   assert.equal(card({ ...good(), legalName: 'Ada Testwright' }).includes('Posted and paid by Ada Testwright.'), true);
 });
 
 test('preview: everything typed is escaped', () => {
-  const html = card({ ...good(), title: '<img src=x onerror=alert(1)>', doneWhen: '<script>x</script>', description: '<b onclick=x>', pay: [{ type: 'equity', company: '"><svg onload=1>', room: '<b>', authority: 'director' }] });
+  const html = card({ ...good(), title: '<img src=x onerror=alert(1)>', doneWhen: '<script>x</script>', description: '<b onclick=x>', pay: [{ type: 'equity', company: '"><svg onload=1>', number: '<b>', confirmed: true }] });
   assert.ok(!/<img|<script|<svg|<b /.test(html));
 });
 
@@ -167,7 +169,7 @@ test('client: the wallet signs the job, no cookie goes with it, and ok / errors 
   const said = await postSignIn({ origin: 'https://bjobsx.com', identityKey: KEY, at: sent.at, post: sent.post });
   assert.deepEqual([asked[0].protocolID, asked[0].keyID, asked[0].counterparty, new TextDecoder().decode(new Uint8Array(asked[0].data))], [[2, 'bwallet sign in'], said.nonce, 'anyone', said.message]);
   assert.equal(body.site, 'bjobsx.com'); assert.equal(body.line, 'A two-step checkout with BRC-100 pay.');
-  assert.deepEqual(body.pay_parts, [{ unit: 'BSV', amount: '0.5' }, { unit: 'equity', room_ticker: '$ACME', authority: 'director' }]);
+  assert.deepEqual(body.pay_parts, [{ unit: 'BSV', amount: '0.5' }, { unit: 'equity', company: 'Acme Widgets Ltd', company_number: '1234567', confirmed: true }]);
   assert.ok(!/share_count|percent|pct/.test(seen.init.body));
   assert.deepEqual([body.takers, body.adult, body.ip, body.governing_law, body.promotion, body.read_rules, body.over_18], ['open', false, { mode: 'assign' }, 'England and Wales', null, true, true]);
 
@@ -176,8 +178,8 @@ test('client: the wallet signs the job, no cookie goes with it, and ok / errors 
   assert.match((await createPostClient({ base, fetch: reply(201, { id: 'x' }) }).submit(good(), { ...who, wallet: { ...wallet, createSignature: async () => { throw new Error('Permission denied by user'); } } })).error, /Nothing was sent, because your wallet didn’t sign/);
   assert.equal(seen, null, 'nothing is sent without a signature');
 
-  r = await createPostClient({ base, fetch: reply(422, { errors: { title: 'Too vague.', 'pay_parts.1.room_ticker': 'Not a company’s room.', done_when: 'Needs a test.', weird: 'Something else.' } }) }).submit(good(), who);
-  assert.deepEqual(r, { errors: { title: 'Too vague.', 'pay.1.room': 'Not a company’s room.', doneWhen: 'Needs a test.', _form: 'Something else.' } });
+  r = await createPostClient({ base, fetch: reply(422, { errors: { title: 'Too vague.', 'pay_parts.1.company_number': 'Not a company.', done_when: 'Needs a test.', weird: 'Something else.' } }) }).submit(good(), who);
+  assert.deepEqual(r, { errors: { title: 'Too vague.', 'pay.1.number': 'Not a company.', doneWhen: 'Needs a test.', _form: 'Something else.' } });
   r = await createPostClient({ base, fetch: reply(400, { errors: [{ field: 'line', message: 'One line, please.' }, { field: 'pay_parts[0].ticker', message: 'Unknown token.' }] }) }).submit(good(), who);
   assert.deepEqual(r, { errors: { summary: 'One line, please.', 'pay.0.ticker': 'Unknown token.' } });
   r = await createPostClient({ base, fetch: reply(403, { needs: ['veriff', 'legal_name', 'uk_resident', 'companies_house', '<bad>'] }) }).submit(good(), who);
@@ -210,6 +212,11 @@ test('client: no answer -> the same signed job goes again, never a second signat
   next = async (init) => (JSON.parse(init.body).at === 'old' ? new Response('{"error":"That took too long.","expired":true}', { status: 400 }) : new Response('{"id":"BJ-2"}', { status: 201 }));
   let held = { post: JSON.stringify(toPayload(good())), identity_key: KEY, at: 'old', signature: [1] }; const late = createPostClient({ base: 'https://r.test', kept: { get: () => held, set: (v) => { held = v; } }, fetch: async (u, init) => next(init) });
   assert.equal((await late.submit(good(), who)).id, 'BJ-2', 'too old and never filed: signed again'); assert.equal(held, null);
+});
+
+test('"What you can post" has the promise, the risk line and the tick word for word', () => {
+  const page = readFileSync(new URL('../what-you-can-post.html', import.meta.url), 'utf8').replace(/&rsquo;/g, '’').replace(/&[lr]dquo;/g, '"');
+  for (const words of [OFFER_TICK, 'Shares in a private company are high risk. You may not be able to sell them and could lose their whole value. You’ll probably owe tax on their value when you get them.', 'I’ve read the terms of this offer, including the number of shares and what they are worth as a share of the company today.']) assert.ok(page.includes(`"${words}"`), words);
 });
 
 test('the page and its share text offer no shares (they are off)', () => {
