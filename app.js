@@ -21,9 +21,9 @@ const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'
 
 let contracts = [], people = null, posts = null, filt = 'all';
 // A plain filter: it only hides cards, never sorts or features them.
-const FILTERS = [['all', 'All'], ['bsv', 'Paid in BSV'], ['equity', 'Pays in equity (shares only)'], ['tokens', 'Paid in tokens']];
-const FILTER_FN = { bsv: paysBsv, equity: hasShares, tokens: isTokenPay };
-const FILTER_EMPTY = { bsv: 'No open contracts pay in BSV right now.', equity: 'No open contracts pay in equity right now.', tokens: 'No open contracts pay in tokens right now.' };
+const FILTERS = [['all', 'All'], ['bsv', 'Paid in BSV'], ['tokens', 'Paid in tokens']];
+const FILTER_FN = { bsv: paysBsv, tokens: isTokenPay };
+const FILTER_EMPTY = { bsv: 'No open contracts pay in BSV right now.', tokens: 'No open contracts pay in tokens right now.' };
 
 // ── shell ────────────────────────────────────────────────────────────────────
 function shell() {
@@ -54,10 +54,10 @@ ${topHTML('home')}
     <section class="ap-card ap-box ap-org" id="ap-org" tabindex="-1" aria-labelledby="ap-org-h">
       <h2 id="ap-org-h">${ico('org')} Build</h2>
       <nav class="ap-links" aria-label="Build: post work here, the rest in bChatX and bGitX">
-        <a class="ap-lk ap-lk-1" href="${L.postEquity}">Offer equity for work</a>
+        <a class="ap-lk ap-lk-1" href="${L.post}">Post a job</a>
         <a class="ap-lk" href="${L.org}" target="_blank" rel="noopener">Start an organisation${ARR}</a>
         <a class="ap-lk" href="${L.token}" target="_blank" rel="noopener">Issue a token${ARR}</a>
-        <a class="ap-lk" href="${L.org}" target="_blank" rel="noopener">Raise in a private deal room${ARR}</a>
+        <a class="ap-lk" href="${L.org}" target="_blank" rel="noopener">Open a private deal room${ARR}</a>
         <a class="ap-lk" href="${L.git}" target="_blank" rel="noopener">${ico('git')} Link your GitHub (bGitX)${ARR}</a>
         <a class="ap-lk" href="${L.token}" target="_blank" rel="noopener">Tokenise your repo${ARR}</a>
       </nav>

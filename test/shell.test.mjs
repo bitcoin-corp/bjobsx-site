@@ -62,9 +62,9 @@ test('Post a job: in the landing hero, under the carousel and in the signed-in a
   assert.match(index, /<div class="xs-ctas"><a class="xs-btn xs-white" href="#jobs">See open contracts<\/a><a class="xs-btn xs-gold" href="\/post">Post a job<\/a>/);
   assert.ok(index.includes('<p class="info-more"><a href="/jobs">All contracts and how they work</a><a href="/post">Post a job</a></p>'));
   const app = read('app.js'), top = read('topbar.js');
-  assert.match(top, /post: '\/post', postEquity: '\/post\?pay=equity'/);
+  assert.match(top, /post: '\/post',/);
   assert.ok(top.includes('<a class="ap-btn ap-btn-gold ap-post" href="${L.post}"'), 'top bar');
-  assert.ok(app.includes('<a class="ap-lk ap-lk-1" href="${L.postEquity}">Offer equity for work</a>'), 'Build box');
+  assert.ok(app.includes('<a class="ap-lk ap-lk-1" href="${L.post}">Post a job</a>'), 'Build box');
   assert.ok(app.includes('<a class="ap-compose-post" href="${L.post}">'), 'composer');
   assert.ok(!/postUrl/.test(app + read('home.js') + read('contracts.js')), 'no client uses the old postUrl any more');
 });
@@ -81,9 +81,13 @@ test('no bJobsX link posts a job through bchatx.com/room/new (only "Start an org
   }
   // app.js builds them from L.org: only those two labels use it.
   const app = read('app.js') + read('topbar.js');
-  for (const m of app.matchAll(/href="\$\{L\.org\}"[^>]*>([^<]*)/g)) assert.match(m[1], /Start an organisation|Raise in a private deal room/, m[1]);
-  assert.ok(!/Offer equity for work[^\n]*L\.org|L\.org[^\n]*Offer equity for work/.test(app));
+  for (const m of app.matchAll(/href="\$\{L\.org\}"[^>]*>([^<]*)/g)) assert.match(m[1], /Start an organisation|Open a private deal room/, m[1]);
   assert.ok(!/Post a (job|contract)[^\n]*room\/new|room\/new[^\n]*Post a (job|contract)/i.test(htmlFiles.map(read).join('\n') + app));
+});
+
+test('pay in shares is not offered: posting takes BSV or a token', () => {
+  for (const f of ['index.html', 'jobs.html', 'post.html', 'what-you-can-post.html']) assert.ok(!/equity|shares in|in shares/i.test(read(f)), f);
+  assert.ok(!/pay=equity|postEquity|Offer equity|Pays in equity|Equity \(shares\)/.test(read('app.js') + read('topbar.js') + read('post.js')));
 });
 
 test('Connect from the header on /post stays on /post (the draft is open)', () => {

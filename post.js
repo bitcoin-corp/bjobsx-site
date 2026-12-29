@@ -27,15 +27,12 @@ const configP = fetch('/api/post-config', { headers: { accept: 'application/json
   .then((c) => { if (c) { client = createPostClient({ base: c.postApi }); if (c.veriffUrl) veriffUrl = c.veriffUrl; } })
   .catch(() => {});
 
-// ?pay=equity (from "Offer equity for work"): make sure the pay has a shares part.
-if (new URLSearchParams(location.search).get('pay') === 'equity' && !d.pay.some((p) => p.type === 'equity')) {
-  const blank = d.pay.length === 1 && d.pay[0].type === 'bsv' && !d.pay[0].amount;
-  if (blank) d.pay = [emptyPart('equity')];
-  else if (d.pay.length < MAX_PARTS) d.pay.push(emptyPart('equity'));
-}
+// Pay in shares isn't offered here: a saved draft that has such a part loses it.
+d.pay = d.pay.filter((p) => p.type !== 'equity');
+if (!d.pay.length) d.pay = [emptyPart()];
 
 // ── pay parts ────────────────────────────────────────────────────────────────
-const TYPE_LABEL = { bsv: 'BSV', token: 'A token', equity: 'Equity (shares)' };
+const TYPE_LABEL = { bsv: 'BSV', token: 'A token' };
 function textField(name, label, value, { hint = '', placeholder = '', max = 60, suffix = '', mode = '', disabled = false } = {}) {
   const id = idFor(name), err = errFor(name), hid = hint ? `hint-${id}` : '';
   const input = `<input type="text" id="${id}" name="${name}" value="${esc(value)}" maxlength="${max}" autocomplete="off"${mode ? ` inputmode="${mode}"` : ''} placeholder="${esc(placeholder)}"${disabled ? ' disabled' : ''} aria-describedby="${[hid, err].filter(Boolean).join(' ')}">`;
@@ -240,7 +237,7 @@ $('f-pay').addEventListener('click', (e) => {
 $('addPart').addEventListener('click', () => {
   read(); if (d.pay.length >= MAX_PARTS) return;
   const used = new Set(d.pay.map((p) => p.type));
-  d.pay.push(emptyPart(['bsv', 'token', 'equity'].find((t) => !used.has(t)) || 'bsv'));
+  d.pay.push(emptyPart(['bsv', 'token'].find((t) => !used.has(t)) || 'bsv'));
   drawParts(); onEdit(); $(idFor(`pay.${d.pay.length - 1}.type`)).focus();
 });
 let clearArm = 0;

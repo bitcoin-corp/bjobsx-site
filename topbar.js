@@ -10,7 +10,7 @@ export const L = {
   msg: 'https://bmessagex.com/', git: 'https://www.bchatx.com/bgitx', wallet: 'https://bwalletx.com/',
   org: `${BCHATX}/room/new`, token: `${BCHATX}/tokenise`,
   // Jobs are posted on bJobsX itself (RB 15 Nov): never bChatX's /room/new, which is only for starting an organisation.
-  post: '/post', postEquity: '/post?pay=equity',
+  post: '/post',
 };
 
 export const $ = (s, el = document) => el.querySelector(s);
