@@ -2,7 +2,7 @@
 // never through bChatX's /room/new.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { render, PAGES, header, footer, strip, NAV, HINT } from '../scripts/build-shell.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -156,4 +156,16 @@ test('nothing offers what is still switched off: shares wait for /api/post-confi
   assert.ok(!/\b(equity|shares)\b/i.test(shown), 'shares are mentioned outside a data-equity element');
   assert.ok(!/\bmint/i.test(body), 'minting a work history is still coming');
   for (const f of ['home.js', 'topbar.js']) assert.ok(read(f).includes("equity === true"), f);
+});
+
+test('every script, style and picture a page asks this site for is really here', () => {
+  for (const f of htmlFiles) {
+    for (const [, src] of read(f).matchAll(/<(?:script|link|img)\b[^>]*?(?:src|href)="(\/[^"\/][^"?#]*\.(?:js|css|svg|png|jpg|webp))[^"]*"/g)) {
+      assert.ok(existsSync(new URL('.' + src, root)), `${f} asks for ${src}`);
+    }
+  }
+});
+
+test('links to one job stop below the bar: the rule is in the stylesheet that loads first', () => {
+  assert.match(read('shell.css'), /html\{scroll-padding-top:84px\}html\.bjx-top\{scroll-padding-top:72px\}/);
 });

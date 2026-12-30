@@ -3,7 +3,7 @@
    landing's site.css / home.css can't reach in. Up to 860px: the side column is a drawer, with tabs at the bottom. */
 :root{--ap-bg:#111214;--ap-top:#000;--ap-side:#0b0c0d;--ap-card:#18191c;--ap-card2:#1d1e22;--ap-line:rgba(255,255,255,.09);--ap-gl:rgba(255,210,77,.24);--ap-ink:#f4f1e8;--ap-soft:#cfcabd;--ap-mute:#a09c91;--ap-gold:#ffd24d;--ap-gold2:#F5B800;--ap-hf:'Space Grotesk',system-ui,-apple-system,sans-serif;--ap-bf:'IBM Plex Sans',system-ui,-apple-system,sans-serif;--ap-th:52px;--ap-sw:224px}
 html.bjx-app,html.bjx-app body,html.bjx-top,html.bjx-top body{background:var(--ap-bg);color-scheme:dark}
-html.bjx-app,html.bjx-top{scroll-padding-top:calc(var(--ap-th) + 20px)}
+html.bjx-app{scroll-padding-top:calc(var(--ap-th) + 20px)}
 html.bjx-app body,html.bjx-top body{padding:var(--ap-th) 0 0 var(--ap-sw)}
 #app{font:400 15px/1.5 var(--ap-bf);color:var(--ap-ink)}
 /* Other pages wear only the frame (topbar.js mount): no box of its own. */

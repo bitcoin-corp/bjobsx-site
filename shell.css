@@ -56,6 +56,8 @@ body>.xs-bar .xs-wrap{padding:0 16px}
 /* Signed in: every page wears the app's frame (topbar.js, styled by app.css) instead of the strip and header, so it
    stays as you move between pages. bjx-top is set before paint from the bjx-in hint; bjx-top-on once the frame is in.
    Until then an empty top row and side column hold the layout. Signed out: nothing here applies. */
+/* A link to one job stops below the bar. Here, not in app.css, which loads after the page has jumped. */
+html{scroll-padding-top:84px}html.bjx-top{scroll-padding-top:72px}
 html.bjx-top .xs-strip,html.bjx-top body>.xs-bar{display:none}
 html.bjx-top{--bg:#111214;--card:#18191c;--line:rgba(255,255,255,.1)}
 html.bjx-top body{padding:52px 0 0 224px;background:#111214}
