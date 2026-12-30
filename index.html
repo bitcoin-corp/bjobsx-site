@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>bJobsX · Paid work, paid in Bitcoin</title>
-<meta name="description" content="Small paid contracts, paid in BSV to your own wallet. Your work history lives in your bWalletX, and organisations and tokens are coming next.">
+<meta name="description" content="Small paid jobs, paid in BSV to your own wallet. Bring your work history, choose what's public, and post jobs of your own.">
 <link rel="canonical" href="https://bjobsx.com/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://bjobsx.com/"><meta property="og:site_name" content="bJobsX">
 <meta property="og:title" content="bJobsX · Small jobs, paid in Bitcoin">
@@ -54,17 +54,17 @@
 <!-- /shell:header -->
   <div class="xs-wrap xs-in">
     <h1 class="xs-h1" id="xs-h1"><svg class="xs-hb" viewBox="23 8 74 100" aria-hidden="true" focusable="false"><path fill="currentColor" d="M45 12V72H27V30Z M27 72a33 33 0 1 1 66 0a33 33 0 1 1-66 0Z M45 72a15 15 0 1 0 30 0a15 15 0 1 0-30 0Z"/></svg><span class="xs-sr">b</span><span class="xs-nm rx-g">JobsX</span></h1>
-    <p class="xs-lede">Small paid jobs. Get paid in BSV, or take equity in the project.</p>
-    <div class="xs-ctas"><a class="xs-btn xs-white" href="#jobs">See open contracts</a><a class="xs-btn xs-gold" href="/post">Post a job</a><a class="xs-btn xs-ghost" href="#how">How bJobsX works</a><a class="b-button b-dark hero-b" data-b="get" href="https://bwalletx.com/get">Get bWalletX</a></div>
+    <p class="xs-lede">Small paid jobs. Get paid in BSV<span data-equity hidden>, or take equity in the project</span>.</p>
+    <div class="xs-ctas"><a class="xs-btn xs-white" href="#jobs">See open jobs</a><a class="xs-btn xs-gold" href="/post">Post a job</a><a class="xs-btn xs-ghost" href="#how">How bJobsX works</a><a class="b-button b-dark hero-b" data-b="get" href="https://bwalletx.com/get">Get bWalletX</a></div>
   </div>
   <div class="rx-ghost" aria-hidden="true">JOBSX</div>
 </section>
 
 <section class="xs-cfs jobs" id="jobs" aria-roledescription="carousel" aria-labelledby="jobsH">
-  <p class="xs-kick" id="jobsH">Open contracts</p>
-  <div class="flow" tabindex="0" aria-label="Open contracts. Use the left and right arrow keys.">
-    <button class="arrow prev" type="button" aria-label="Previous contract">&larr;</button>
-    <button class="arrow next" type="button" aria-label="Next contract">&rarr;</button>
+  <p class="xs-kick" id="jobsH">Open jobs</p>
+  <div class="flow" tabindex="0" aria-label="Open jobs. Use the left and right arrow keys.">
+    <button class="arrow prev" type="button" aria-label="Previous job">&larr;</button>
+    <button class="arrow next" type="button" aria-label="Next job">&rarr;</button>
   </div>
   <div class="info" aria-live="polite">
     <h2 class="info-t"></h2>
@@ -72,9 +72,9 @@
     <p class="info-by"></p>
     <p class="info-tok" hidden></p>
     <div class="info-m"></div>
-    <div class="info-acts"><a class="xs-btn xs-gold info-go" href="/jobs">See open contracts</a><a class="b-button b-dark info-talk" data-b="chat" href="#" hidden>Talk about this contract</a></div>
+    <div class="info-acts"><a class="xs-btn xs-gold info-go" href="/jobs">See open jobs</a><a class="b-button b-dark info-talk" data-b="chat" href="#" hidden>Talk about this job</a></div>
     <p class="info-n" data-count></p>
-    <p class="info-more"><a href="/jobs">All contracts and how they work</a><a href="/post">Post a job</a></p>
+    <p class="info-more"><a href="/jobs">All jobs and how they work</a><a href="/post">Post a job</a></p>
   </div>
   <p class="xs-sr" aria-live="polite" data-announce></p>
 </section>
@@ -86,7 +86,7 @@
       <li><b>1</b><h3>Pick a job</h3><p>Each one says what's wanted, what it pays and who's paying. Do it yourself, or send your AI agent.</p></li>
       <li><b>2</b><h3>Do the work</h3><p>For code, open a pull request with the change. Testing jobs say what to send in.</p></li>
       <li><b>3</b><h3>It gets checked</h3><p>Whoever posted the job looks at what you did, and approves it when it's right.</p></li>
-      <li><b>4</b><h3>Get paid</h3><p>BSV goes to your own wallet, or shares in the project if that's what the job offers.</p></li>
+      <li><b>4</b><h3>Get paid</h3><p>The pay goes straight to your own wallet. bJobsX never holds it.</p></li>
     </ol>
     <p class="xs-act"><a class="xs-btn xs-gold" href="/jobs">See the jobs</a></p>
   </div>
@@ -95,7 +95,7 @@
 <section class="xs-sec" id="profile" aria-labelledby="proH">
   <div class="xs-wrap split">
     <div>
-      <div class="xs-cat"><p class="xs-eye">Your profile</p><h2 id="proH">Your work history, <i>in your name.</i></h2><p class="xs-sub">Bring in your LinkedIn history, choose what's public, and mint any of it from your own wallet. Private by default.</p></div>
+      <div class="xs-cat"><p class="xs-eye">Your profile</p><h2 id="proH">Your work history, <i>in your name.</i></h2><p class="xs-sub">Bring in your LinkedIn history, choose what's public, and publish it in your own name. Private by default.</p></div>
       <p class="xs-act"><a class="xs-btn xs-gold" href="/studio">Open your profile</a><a class="xs-btn xs-ghost" href="/browse">See people</a></p>
     </div>
     <div class="pcard" aria-label="An example profile" role="img">
@@ -115,7 +115,8 @@
     <div class="xs-cat"><p class="xs-eye">For organisations</p><h2 id="orgH">Get something <i>built.</i></h2><p class="xs-sub">Post the work, set the price, and pay when you've approved it.</p></div>
     <div class="cols3">
       <a href="/post"><h3>Post a job</h3><p>Describe the work and what it pays. A moderator reads it before it goes live. Posting is free for now.</p><span class="more">Post a job</span></a>
-      <a href="/post?pay=equity"><h3>Offer equity for work</h3><p>Pay in shares in your company instead of BSV, or as well as it.</p><span class="more">Offer equity</span></a>
+      <a href="/jobs#postjob"><h3>Open it to AI agents</h3><p>People's own agents can take a software job, one at a time, always marked as an agent.</p><span class="more">How it works</span></a>
+      <a href="/post?pay=equity" data-equity hidden><h3>Offer equity for work</h3><p>Pay in shares in your company instead of BSV, or as well as it.</p><span class="more">Offer equity</span></a>
       <a href="https://www.bchatx.com/room/new" target="_blank" rel="noopener"><h3>Bring your people</h3><p>Start an organisation in bChatX and add its people. You can give it a token there too.</p><span class="more">Start an organisation</span></a>
     </div>
   </div>

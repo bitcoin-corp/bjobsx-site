@@ -21,7 +21,7 @@ const lsGet = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'
 
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-let profileRead = false, contracts = [], people = null, posts = null, filt = 'all';
+let equityOn = false, profileRead = false, contracts = [], people = null, posts = null, filt = 'all';
 // A plain filter: it only hides cards, never sorts or features them.
 const FILTERS = [['all', 'All'], ['bsv', 'Paid in BSV'], ['equity', 'Pays in equity (shares only)'], ['tokens', 'Paid in tokens']];
 const FILTER_FN = { bsv: paysBsv, equity: hasShares, tokens: isTokenPay };
@@ -112,7 +112,11 @@ function contractCard(c) {
 </article>`;
 }
 
+/** The shares filter shows once paying in shares is switched on, or while a job pays in them. */
+function paintEquity() { const b = $('[data-filt=equity]'); if (b) b.hidden = !equityOn && !contracts.some(hasShares); }
+
 function paintContracts() {
+  paintEquity();
   const open = contracts.filter((c) => c.status === 'open');
   paintOpen(open.length);
   const stream = $('[data-contracts-stream]');
@@ -176,6 +180,7 @@ export async function start(identityKey) {
     paintMe();
     if (people) paintPeople({ profiles: people, live: true });
   });
+  json('/api/post-config').then((c) => { equityOn = c?.equity === true; paintEquity(); });
   const contractsP = json('/api/contracts').then((j) => {
     contracts = data.contracts = Array.isArray(j?.contracts) ? j.contracts : [];
     paintContracts();

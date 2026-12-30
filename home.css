@@ -123,8 +123,9 @@
 .pcard li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:11px 0;border-top:1px solid rgba(255,255,255,.1)}
 .pcard li b{font:600 15px var(--xs-hf)}.pcard li span{grid-row:2;color:#a09c91;font-size:13.5px}
 .pcard em{grid-column:2;grid-row:1/span 2;font:600 13px var(--xs-bf);color:#6ee09a}.pcard em.off{color:#a09c91}
-.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid rgba(255,255,255,.14);border-radius:20px;overflow:hidden}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border:1px solid rgba(255,255,255,.14);border-radius:20px;overflow:hidden}
 .cols3 a{display:flex;flex-direction:column;padding:28px 26px 24px;text-decoration:none;color:inherit;min-width:0;transition:background .16s ease-out}
+.cols3 a[hidden]{display:none}
 .cols3 a+a{border-left:1px solid rgba(255,255,255,.14)}
 .cols3 a:hover{background:rgba(255,210,77,.06)}
 .cols3 a:focus-visible{outline-offset:-3px}

@@ -78,7 +78,7 @@ const sideHTML = (current) => `<aside class="ap-side" id="ap-side" aria-label="b
   <section class="ap-org" id="ap-org" tabindex="-1" aria-labelledby="ap-org-h">
     <h2 id="ap-org-h">For organisations</h2>
     <nav aria-label="For organisations: post work here, the rest in bChatX and bGitX">
-      <a class="ap-lk ap-lk-1" href="${L.postEquity}">${ico('share')}<span>Offer equity for work</span></a>
+      <a class="ap-lk ap-lk-1" href="${L.postEquity}" data-equity hidden>${ico('share')}<span>Offer equity for work</span></a>
       <a class="ap-lk" href="${L.org}" target="_blank" rel="noopener">${ico('org')}<span>Start an organisation</span>${ARR}</a>
       <a class="ap-lk" href="${L.org}" target="_blank" rel="noopener">${ico('lock')}<span>Raise in a private deal room</span>${ARR}</a>
       <a class="ap-lk" href="${L.token}" target="_blank" rel="noopener">${ico('token')}<span>Give your project a token</span>${ARR}</a>
@@ -230,6 +230,8 @@ export function wireTop() {
   const menu = $('#ap-menu');
   const shut = () => { menu.hidden = true; $$('[data-me-open]').forEach((b) => b.setAttribute('aria-expanded', 'false')); };
   extras(); side(false);
+  // Paying in shares: offered only once it's switched on.
+  json('/api/post-config').then((c) => { if (c?.equity === true) $$('.ap-side [data-equity]').forEach((e) => { e.hidden = false; }); });
   matchMedia('(max-width:860px)').addEventListener('change', () => { if (menu.isConnected) side(false); });
   document.addEventListener('click', (e) => {
     if (!menu.isConnected) return;
@@ -245,9 +247,16 @@ export function wireTop() {
     if (!e.target.closest('#ap-menu')) shut();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !menu.isConnected) return;
-    shut();
-    if ($('#ap-side').classList.contains('open')) { side(false); $('[data-side-open]').focus(); }
+    if (!menu.isConnected) return;
+    const drawer = $('#ap-side'), open = drawer.classList.contains('open');
+    if (e.key === 'Tab' && open) { // stay inside the open drawer
+      const stops = $$('a, button', drawer).filter((x) => !x.hidden), last = stops[stops.length - 1], at = document.activeElement;
+      if (!drawer.contains(at) || (!e.shiftKey && at === last) || (e.shiftKey && at === stops[0])) { e.preventDefault(); (e.shiftKey ? last : stops[0]).focus(); }
+      return;
+    }
+    if (e.key !== 'Escape') return;
+    if (!menu.hidden) { shut(); $('[data-me-open]').focus(); }
+    if (open) { side(false); $('[data-side-open]').focus(); }
   });
 }
 

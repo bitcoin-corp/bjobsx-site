@@ -78,7 +78,7 @@ function apply(list, { first = false } = {}) {
   section.classList.toggle('empty', !N());
   if (first) measure(); else place();
   requestAnimationFrame(() => els.forEach((a) => a.classList.remove('nodur')));
-  if (fresh.length && announce) announce.textContent = fresh.map((j) => `New contract: ${j.title}.`).join(' ');
+  if (fresh.length && announce) announce.textContent = fresh.map((j) => `New job: ${j.title}.`).join(' ');
 }
 
 function measure() { wide = flow.clientWidth; const a = els.get(jobs[0]?.id); cw = a?.offsetWidth || cw; place(); }
@@ -114,10 +114,10 @@ function show(k) {
   const j = jobs[k];
   const goEl = info.querySelector('.info-go'), talk = info.querySelector('.info-talk');
   if (!j) {
-    info.querySelector('.info-t').textContent = 'No open contracts right now';
+    info.querySelector('.info-t').textContent = 'No open jobs right now';
     for (const s of ['.info-l', '.info-by', '.info-m', '[data-count]']) info.querySelector(s).textContent = '';
     const tok = info.querySelector('.info-tok'); if (tok) tok.hidden = true;
-    goEl.href = '/jobs'; goEl.textContent = 'See all contracts'; talk.hidden = true;
+    goEl.href = '/jobs'; goEl.textContent = 'See all jobs'; talk.hidden = true;
     return;
   }
   info.querySelector('.info-t').textContent = j.title;
@@ -213,3 +213,8 @@ document.addEventListener('visibilitychange', () => {
 
 apply(snap, { first: true });
 poll();
+
+// Paying in shares is offered only once it's switched on (/api/post-config): until then nothing here mentions it.
+fetch('/api/post-config', { headers: { accept: 'application/json' } }).then((r) => r.json()).then((c) => {
+  if (c.equity === true) document.querySelectorAll('[data-equity]').forEach((e) => { e.hidden = false; });
+}).catch(() => {});

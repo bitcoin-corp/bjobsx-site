@@ -59,13 +59,13 @@ test('new pages: title, description, canonical and the existing og image', () =>
 
 test('Post a job: in the landing hero, under the carousel and in the signed-in app (side column, phone button, composer)', () => {
   const index = read('index.html');
-  assert.match(index, /<div class="xs-ctas"><a class="xs-btn xs-white" href="#jobs">See open contracts<\/a><a class="xs-btn xs-gold" href="\/post">Post a job<\/a>/);
-  assert.ok(index.includes('<p class="info-more"><a href="/jobs">All contracts and how they work</a><a href="/post">Post a job</a></p>'));
+  assert.match(index, /<div class="xs-ctas"><a class="xs-btn xs-white" href="#jobs">See open jobs<\/a><a class="xs-btn xs-gold" href="\/post">Post a job<\/a>/);
+  assert.ok(index.includes('<p class="info-more"><a href="/jobs">All jobs and how they work</a><a href="/post">Post a job</a></p>'));
   const app = read('app.js'), top = read('topbar.js');
   assert.match(top, /post: '\/post', postEquity: '\/post\?pay=equity'/);
   assert.ok(top.includes('<a class="ap-btn ap-btn-gold ap-post" href="${L.post}"'), 'side column');
   assert.ok(top.includes('<a class="ap-fab" href="${L.post}" aria-label="Post a job">'), 'phone button');
-  assert.ok(top.includes('<a class="ap-lk ap-lk-1" href="${L.postEquity}">${ico(\'share\')}<span>Offer equity for work</span></a>'), 'For organisations');
+  assert.ok(top.includes('<a class="ap-lk ap-lk-1" href="${L.postEquity}" data-equity hidden>${ico(\'share\')}<span>Offer equity for work</span></a>'), 'For organisations');
   assert.ok(app.includes('<a class="ap-compose-post" href="${L.post}">'), 'composer');
   assert.ok(!/postUrl/.test(app + read('home.js') + read('contracts.js')), 'no client uses the old postUrl any more');
 });
@@ -147,4 +147,13 @@ test('signed in: nothing that isn\'t live yet is shown, and the menu says what i
   assert.ok(app.includes('el.inert = narrow() && !on'), 'a shut drawer can\'t be tabbed into');
   // Your apps: the family's own file, served from here.
   assert.ok(app.includes("s.src = '/office-menu.js'") && read('office-menu.js').includes("name: 'bJobsX'"));
+});
+
+test('nothing offers what is still switched off: shares wait for /api/post-config, minting is not promised', () => {
+  const page = read('index.html');
+  const body = page.slice(page.indexOf('<body>'), page.indexOf('id="jobs-data"'));
+  const shown = body.replace(/<(\w+)[^>]*data-equity hidden>[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
+  assert.ok(!/\b(equity|shares)\b/i.test(shown), 'shares are mentioned outside a data-equity element');
+  assert.ok(!/\bmint/i.test(body), 'minting a work history is still coming');
+  for (const f of ['home.js', 'topbar.js']) assert.ok(read(f).includes("equity === true"), f);
 });
