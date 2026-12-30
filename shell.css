@@ -53,9 +53,22 @@ body>.xs-bar .xs-wrap{padding:0 16px}
 
 .legal .note{border:1px solid rgba(255,210,77,.35);background:rgba(255,210,77,.07);border-radius:12px;padding:12px 14px;margin:8px 0 18px}
 
-/* Signed in (RB 15 Nov): every page wears the home's top bar (topbar.js, styled by app.css) instead of the strip and
-   header, so the bar stays as you move between pages. bjx-top is set before paint from the bjx-in hint; bjx-top-on
-   once the bar is in. Until then a bar-sized space holds the layout. Signed out: nothing here applies. */
+/* Signed in: every page wears the app's frame (topbar.js, styled by app.css) instead of the strip and header, so it
+   stays as you move between pages. bjx-top is set before paint from the bjx-in hint; bjx-top-on once the frame is in.
+   Until then an empty top row and side column hold the layout. Signed out: nothing here applies. */
+/* A link to one job stops below the bar. Here, not in app.css, which loads after the page has jumped. */
+html{scroll-padding-top:84px}html.bjx-top{scroll-padding-top:72px}
 html.bjx-top .xs-strip,html.bjx-top body>.xs-bar{display:none}
-html.bjx-top:not(.bjx-top-on) body::before{content:"";display:block;height:60px;background:#0a0a0b;border-bottom:1px solid rgba(255,210,77,.2)}
-@media(max-width:767px){html.bjx-top body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}}
+html.bjx-top{--bg:#111214;--card:#18191c;--line:rgba(255,255,255,.1)}
+html.bjx-top body{padding:52px 0 0 224px;background:#111214}
+html.bjx-top:not(.bjx-top-on) body::before{content:"";position:fixed;inset:0 0 auto;height:52px;background:#000;border-bottom:1px solid rgba(255,255,255,.09);z-index:41}
+html.bjx-top:not(.bjx-top-on) body::after{content:"";position:fixed;left:0;top:52px;bottom:0;width:224px;background:#0b0c0d;border-right:1px solid rgba(255,255,255,.09);z-index:40}
+html.bjx-top .xs-foot{border-top-color:rgba(255,255,255,.09)}
+/* An app's page, not a landing's: calmer titles, the suite's margins, and no second footer beside the side column. */
+html.bjx-top main.wrap{max-width:1136px;padding-left:28px;padding-right:28px}
+html.bjx-top main h1{font-size:clamp(28px,3.2vw,38px);letter-spacing:-.025em;line-height:1.12}
+html.bjx-top main>.hero .kicker,html.bjx-top #page .kicker{display:none}
+html.bjx-top main>.hero{padding-top:28px}
+@media(min-width:861px){html.bjx-top-on .xs-foot{display:none}}
+@media(max-width:860px){html.bjx-top main.wrap{padding-left:16px;padding-right:16px}}
+@media(max-width:860px){html.bjx-top body{padding:52px 0 calc(64px + env(safe-area-inset-bottom))}html.bjx-top:not(.bjx-top-on) body::after{display:none}}

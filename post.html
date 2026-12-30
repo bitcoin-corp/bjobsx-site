@@ -25,6 +25,7 @@
 .ph .rl a{color:var(--gold);text-underline-offset:3px}
 .pf{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"fields" "prev" "send";gap:16px;margin-top:18px}
 @media(min-width:1020px){.pf{grid-template-columns:minmax(0,1fr) minmax(0,400px);grid-template-areas:"fields prev" "send prev";column-gap:28px}.pf-prev-in{position:sticky;top:84px}}
+@media(min-width:861px) and (max-width:1219px){html.bjx-top .pf{grid-template-columns:minmax(0,1fr);grid-template-areas:"fields" "prev" "send"}html.bjx-top .pf-prev-in{position:static}}
 .pf-fields{grid-area:fields;display:grid;gap:16px;min-width:0}
 .pf-prev{grid-area:prev;min-width:0}
 .pf-send{grid-area:send;min-width:0}

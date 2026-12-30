@@ -213,6 +213,8 @@
     import('/topbar.js').then((m) => (k ? m.mount(k) : m.unmount())).catch(() => root.classList.remove('bjx-top', 'bjx-top-on'));
   };
   document.addEventListener('bjobsx-wallet', (e) => { hint(!!e.detail?.identityKey); top(e.detail?.identityKey || null); });
+  // No answer about the session in 3 s: show the ordinary header (with Connect) meanwhile. If the answer comes, the frame goes up.
+  setTimeout(() => { if (root.classList.contains('bjx-top') && !root.classList.contains('bjx-top-on')) root.classList.remove('bjx-top'); }, 3000);
   window.bjxSignOut = disconnect;
   const session = () => fetch('/api/bwalletx/session', { credentials: 'same-origin' }).then((r) => r.json()).then((j) => { setKey(j.identityKey || null); hint(!!j.identityKey); top(j.identityKey || null); if (j.identityKey) touch(); }).catch(() => { top(null); draw(); });
   (C.hasReturnFragment?.() ? resumeReturned() : Promise.resolve(false)).then((done) => { if (!done) session(); });

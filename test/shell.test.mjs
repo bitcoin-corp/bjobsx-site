@@ -2,7 +2,7 @@
 // never through bChatX's /room/new.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { render, PAGES, header, footer, strip, NAV, HINT } from '../scripts/build-shell.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -57,14 +57,15 @@ test('new pages: title, description, canonical and the existing og image', () =>
   }
 });
 
-test('Post a job: in the landing hero, under the carousel and in the signed-in app (top bar, composer, Build box)', () => {
+test('Post a job: in the landing hero, under the carousel and in the signed-in app (side column, phone button, composer)', () => {
   const index = read('index.html');
-  assert.match(index, /<div class="xs-ctas"><a class="xs-btn xs-white" href="#jobs">See open contracts<\/a><a class="xs-btn xs-gold" href="\/post">Post a job<\/a>/);
-  assert.ok(index.includes('<p class="info-more"><a href="/jobs">All contracts and how they work</a><a href="/post">Post a job</a></p>'));
+  assert.match(index, /<div class="xs-ctas"><a class="xs-btn xs-white" href="#jobs">See open jobs<\/a><a class="xs-btn xs-gold" href="\/post">Post a job<\/a>/);
+  assert.ok(index.includes('<p class="info-more"><a href="/jobs">All jobs and how they work</a><a href="/post">Post a job</a></p>'));
   const app = read('app.js'), top = read('topbar.js');
   assert.match(top, /post: '\/post', postEquity: '\/post\?pay=equity'/);
-  assert.ok(top.includes('<a class="ap-btn ap-btn-gold ap-post" href="${L.post}"'), 'top bar');
-  assert.ok(app.includes('<a class="ap-lk ap-lk-1" href="${L.postEquity}">Offer equity for work</a>'), 'Build box');
+  assert.ok(top.includes('<a class="ap-btn ap-btn-gold ap-post" href="${L.post}"'), 'side column');
+  assert.ok(top.includes('<a class="ap-fab" href="${L.post}" aria-label="Post a job">'), 'phone button');
+  assert.ok(top.includes('<a class="ap-lk ap-lk-1" href="${L.postEquity}" data-equity hidden>${ico(\'share\')}<span>Offer equity for work</span></a>'), 'For organisations');
   assert.ok(app.includes('<a class="ap-compose-post" href="${L.post}">'), 'composer');
   assert.ok(!/postUrl/.test(app + read('home.js') + read('contracts.js')), 'no client uses the old postUrl any more');
 });
@@ -81,7 +82,10 @@ test('no bJobsX link posts a job through bchatx.com/room/new (only "Start an org
   }
   // app.js builds them from L.org: only those two labels use it.
   const app = read('app.js') + read('topbar.js');
-  for (const m of app.matchAll(/href="\$\{L\.org\}"[^>]*>([^<]*)/g)) assert.match(m[1], /Start an organisation|Raise in a private deal room/, m[1]);
+  const org = [...app.matchAll(/href="\$\{L\.org\}"[^>]*>\$\{ico\('\w+'\)\}<span>([^<]*)/g)];
+  assert.equal(org.length, 2);
+  assert.equal(app.split('${L.org}').length - 1, 2, 'no other link uses it');
+  for (const m of org) assert.match(m[1], /^(Start an organisation|Raise in a private deal room)$/, m[1]);
   assert.ok(!/Offer equity for work[^\n]*L\.org|L\.org[^\n]*Offer equity for work/.test(app));
   assert.ok(!/Post a (job|contract)[^\n]*room\/new|room\/new[^\n]*Post a (job|contract)/i.test(htmlFiles.map(read).join('\n') + app));
 });
@@ -103,7 +107,7 @@ test('signed in: one top bar for every page (topbar.js), drawn by the home and m
   // One source: the home uses the shared markup, and keeps no copy of its own.
   assert.ok(app.includes("${topHTML('home')}") && app.includes("${tabsHTML('home')}"));
   assert.ok(!app.includes('<header class="ap-top">') && !app.includes('<nav class="ap-tabs"'));
-  for (const label of ['Search people and contracts', "'Home', '/'", "'People', '/browse'", "'Contracts', '/jobs'", "'Messages', L.msg", 'Notifications', 'For organisations', 'Post a job', 'Sign out']) assert.ok(top.includes(label), label);
+  for (const label of ['Search jobs and people', "'Home', '/'", "'People', '/browse'", "'Jobs', '/jobs'", "'Your profile', '/studio'", "'Messages', L.msg", "'The bJobs Board', L.board", 'For organisations', 'Post a job', 'Sign out']) assert.ok(top.includes(label), label);
   // Every page loads bwx.js (the shell footer), and bwx.js mounts the bar once the session names a wallet.
   assert.ok(bwx.includes("import('/topbar.js').then((m) => (k ? m.mount(k) : m.unmount()))"));
   assert.match(bwx, /hint\(!!j\.identityKey\); top\(j\.identityKey \|\| null\);/);
@@ -134,4 +138,34 @@ test('the jobs directory lives at /jobs, and its old addresses go there', () => 
   }
   assert.ok(read('jobs.html').includes('<link rel="canonical" href="https://bjobsx.com/jobs">'));
   for (const f of [...htmlFiles, 'app.js', 'topbar.js', 'home.js']) assert.ok(!/(href="|')\/contracts["']/.test(read(f)), `${f}: old address`);
+});
+
+test('signed in: nothing that isn\'t live yet is shown, and the menu says what it does', () => {
+  const app = read('app.js') + read('topbar.js');
+  assert.ok(!/ap-coming|>Coming|Notifications/.test(app));
+  assert.ok(app.includes('aria-expanded="false" aria-controls="ap-side" aria-label="Menu"'));
+  assert.ok(app.includes('el.inert = narrow() && !on'), 'a shut drawer can\'t be tabbed into');
+  // Your apps: the family's own file, served from here.
+  assert.ok(app.includes("s.src = '/office-menu.js'") && read('office-menu.js').includes("name: 'bJobsX'"));
+});
+
+test('nothing offers what is still switched off: shares wait for /api/post-config, minting is not promised', () => {
+  const page = read('index.html');
+  const body = page.slice(page.indexOf('<body>'), page.indexOf('id="jobs-data"'));
+  const shown = body.replace(/<(\w+)[^>]*data-equity hidden>[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ');
+  assert.ok(!/\b(equity|shares)\b/i.test(shown), 'shares are mentioned outside a data-equity element');
+  assert.ok(!/\bmint/i.test(body), 'minting a work history is still coming');
+  for (const f of ['home.js', 'topbar.js']) assert.ok(read(f).includes("equity === true"), f);
+});
+
+test('every script, style and picture a page asks this site for is really here', () => {
+  for (const f of htmlFiles) {
+    for (const [, src] of read(f).matchAll(/<(?:script|link|img)\b[^>]*?(?:src|href)="(\/[^"\/][^"?#]*\.(?:js|css|svg|png|jpg|webp))[^"]*"/g)) {
+      assert.ok(existsSync(new URL('.' + src, root)), `${f} asks for ${src}`);
+    }
+  }
+});
+
+test('links to one job stop below the bar: the rule is in the stylesheet that loads first', () => {
+  assert.match(read('shell.css'), /html\{scroll-padding-top:84px\}html\.bjx-top\{scroll-padding-top:72px\}/);
 });
