@@ -1,7 +1,7 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import handler, { FEED_MS } from '../api/feed.js';
-import { cleanFeed, flagged, postHTML, linkify, profileHref, FEED_SOURCE, BCHATX } from '../lib/feed-view.js';
+import { cleanFeed, flagged, isWork, postHTML, linkify, profileHref, FEED_SOURCE, BCHATX } from '../lib/feed-view.js';
 import { isTokenPay, tokenPayNote, TOKEN_PAY_NOTE, normalise, contractArticle, homeRows, hasShares, paysBsv, payNotes, sharesNote } from '../lib/contracts-view.js';
 
 const realFetch = globalThis.fetch;
@@ -14,14 +14,14 @@ async function call(method = 'GET') {
 }
 const tx = (n) => String(n).repeat(64).slice(0, 64);
 const source = { feed: 'bChat Open Feed', posts: [
-  { txid: tx('a'), url: 'https://www.bitcoinchat.online/feed/p/' + tx('a'), text: 'Hello <script>alert(1)</script> see https://example.com/x?a=1&b=2.', author: { name: 'Ada <img src=x onerror=alert(1)>', handle: 'ada' }, source: 'bchat', sourceLabel: 'bChat', sourceUrl: 'javascript:alert(1)', at: 2000, likes: 3, replies: 1, replyTo: null, extra: 'dropped' },
-  { txid: tx('b'), text: 'Not for work', author: { name: 'X' }, nsfw: true, at: 3000 },
-  { txid: tx('c'), text: 'Blurred one', author: { name: 'Y' }, blurred: true, at: 3000 },
-  { txid: tx('d'), text: 'Sensitive media', author: { name: 'Z' }, media: [{ sensitive: true }], at: 3000 },
-  { txid: tx('e'), text: 'Labelled', author: { name: 'W' }, labels: ['NSFW'], at: 3000 },
-  { txid: tx('f'), text: 'Newer, from Treechat', author: { name: 'Bo', handle: null, address: '1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH' }, sourceLabel: 'Treechat', sourceUrl: 'https://app.treechat.com/p/1', at: 5000, likes: -4 },
+  { txid: tx('a'), url: 'https://www.bitcoinchat.online/feed/p/' + tx('a'), text: 'Designer wanted <script>alert(1)</script> see https://example.com/x?a=1&b=2.', author: { name: 'Ada <img src=x onerror=alert(1)>', handle: 'ada' }, source: 'bchat', sourceLabel: 'bChat', sourceUrl: 'javascript:alert(1)', at: 2000, likes: 3, replies: 1, replyTo: null, extra: 'dropped' },
+  { txid: tx('b'), text: 'Not for work: we are hiring', author: { name: 'X' }, nsfw: true, at: 3000 },
+  { txid: tx('c'), text: 'Blurred one: we are hiring', author: { name: 'Y' }, blurred: true, at: 3000 },
+  { txid: tx('d'), text: 'Sensitive media: we are hiring', author: { name: 'Z' }, media: [{ sensitive: true }], at: 3000 },
+  { txid: tx('e'), text: 'Labelled: we are hiring', author: { name: 'W' }, labels: ['NSFW'], at: 3000 },
+  { txid: tx('f'), text: 'Newer: developer wanted, from Treechat', author: { name: 'Bo', handle: null, address: '1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH' }, sourceLabel: 'Treechat', sourceUrl: 'https://app.treechat.com/p/1', at: 5000, likes: -4 },
   { txid: tx('1'), text: '', author: { name: 'Empty' }, at: 1 },
-  { txid: tx('a'), text: 'duplicate id', author: { name: 'Dup' }, at: 1 },
+  { txid: tx('a'), text: 'duplicate id, now hiring', author: { name: 'Dup' }, at: 1 },
 ] };
 
 test('GET: cleaned posts, newest first, only safe fields, cached 60 s', async () => {
@@ -52,7 +52,18 @@ test('nsfw, blurred and sensitive posts are dropped', () => {
   assert.equal(flagged(source.posts[0]), false);
   const ids = cleanFeed(source).map((p) => p.id);
   for (const k of ['b', 'c', 'd', 'e']) assert.ok(!ids.includes(tx(k)), k);
-  assert.equal(cleanFeed({ posts: [{ txid: tx('9'), text: 'x', author: { name: 'n', nsfw: 'true' } }] }).length, 0);
+  assert.equal(cleanFeed({ posts: [{ txid: tx('9'), text: 'now hiring', author: { name: 'n', nsfw: 'true' } }] }).length, 0);
+});
+
+test('only posts that offer or ask for work get in', () => {
+  const noise = ['GM treechat', 'S&P 500 DEATH cross ? Market Cycle SHIFT ?', 'Solana SOL about to MOVE? Rally or drop is coming.', 'thecloudgallery listed an ordinal · 100,000,000 sats',
+    'Still Life - Cows Skull. Digital Version - 1 BSV. Work on Paper - Charcoal - 1 of 1', 'https://www.youtube.com/watch?v=npgHHtB3cBc', 'New smart contract is live', 'great job everyone', 'this works for me',
+    'Shuffle through bAvatar designs before you mint one', 'The contract address is 0xabc', 'I need a coffee', 'looking for a good artist album to play', 'My job is done here', 'developers love this'];
+  const work = ['We’re hiring a TypeScript developer, pay in BSV', 'Looking for a logo designer', 'Developer wanted: 1 BSV', 'I am available for freelance work', 'Bounty of $200 for a working fix', 'Paid testing on Android', 'Looking for work, Rust and Go', 'New contract: https://bjobsx.com/jobs#tn-03', 'Need a React dev for two weeks', 'Commissions open'];
+  for (const s of noise) assert.equal(isWork(s), false, s);
+  for (const s of work) assert.equal(isWork(s), true, s);
+  const row = (n, text, more) => ({ txid: tx(n), text, author: { name: 'A' }, at: 1, ...more });
+  assert.deepEqual(cleanFeed({ posts: [row(1, noise[0]), row(2, work[0]), row(3, work[1], { replyTo: tx(1) })] }).map((p) => p.id), [tx(2)], 'chat and replies are left out');
 });
 
 test('rendering escapes everything; only http(s) links become links', () => {

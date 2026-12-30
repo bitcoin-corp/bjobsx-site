@@ -6,7 +6,7 @@
 // Read only. bJobsX hosts no user data here:
 //   /api/profile?me=1  your paymail name, avatar, published headline, "LinkedIn linked" (sealed cookie)
 //   /api/contracts     our contracts file (and the registry, later)
-//   /api/feed          bChatX's public open feed, proxied and cached
+//   /api/feed          posts in bChatX's open feed that offer or ask for work, proxied and cached
 //   /api/browse        public profiles (push server)
 //   this browser       records minted and your LinkedIn import (localStorage, written by /studio)
 // Public posts happen on chain in bChatX (the composer opens it); jobs are posted here, on /post; messages live in bMessageX.
@@ -76,10 +76,10 @@ ${topHTML('home')}
       </div>
     </section>
     <div class="ap-filt" role="group" aria-label="Filter the feed">${FILTERS.map(([k, t]) => `<button type="button" data-filt="${k}" aria-pressed="${k === 'all'}">${esc(t)}</button>`).join('')}</div>
-    <div class="ap-sep"><span data-sep-c>New contracts</span></div>
+    <div class="ap-sep"><span data-sep-c>Open contracts</span></div>
     <div class="ap-stream" data-contracts-stream aria-live="polite"><div class="ap-card ap-skel"></div></div>
-    <div class="ap-sep" data-posts-sep><span>From the bChatX open feed</span><a href="${L.feed}" target="_blank" rel="noopener">Open in bChatX${ARR}</a></div>
-    <div class="ap-stream" data-posts aria-live="polite"><div class="ap-card ap-skel"></div><div class="ap-card ap-skel"></div></div>
+    <div class="ap-sep" data-posts-sep hidden><span>Work posts on bChatX</span><a href="${L.feed}" target="_blank" rel="noopener">Open in bChatX${ARR}</a></div>
+    <div class="ap-stream" data-posts aria-live="polite" hidden></div>
   </main>
 
   <aside class="ap-right" aria-label="Contracts and people">
@@ -158,27 +158,19 @@ function paintContracts() {
   $('[data-oc]').innerHTML = open.slice(0, 5).map((c) => `<li><a href="${esc(c.href)}"${tgt(c.href)}><span class="ap-oc-t">${esc(c.title)}</span><span class="ap-oc-m">${hasShares(c) ? '<i class="ap-eq ap-eq-s">Equity</i> ' : ''}<b>${esc(c.pay)}</b> · ${esc(c.scope)}</span></a></li>`).join('') || '<li class="ap-muted">No open contracts right now.</li>';
   const stream = $('[data-contracts-stream]');
   const fn = FILTER_FN[filt];
-  const shown = fn ? open.filter(fn) : open.slice(0, 2);
-  $('[data-sep-c]').textContent = fn ? FILTERS.find(([k]) => k === filt)[1] : 'New contracts';
+  const shown = fn ? open.filter(fn) : open;
+  $('[data-sep-c]').textContent = fn ? FILTERS.find(([k]) => k === filt)[1] : 'Open contracts';
   stream.innerHTML = shown.length ? shown.map(contractCard).join('') : `<p class="ap-card ap-empty">${esc(fn ? FILTER_EMPTY[filt] : 'No open contracts right now.')} <a href="/jobs">See all contracts</a></p>`;
 }
 
 // ── feed ─────────────────────────────────────────────────────────────────────
 function paintPosts() {
-  const el = $('[data-posts]');
-  // A filter shows contracts only; the posts come back with All.
-  $$('[data-posts-sep], [data-posts]').forEach((e) => { e.hidden = filt !== 'all'; });
-  if (filt !== 'all' || posts === null) return;
-  const more = contracts.filter((c) => c.status === 'open').slice(2); // the rest of the open contracts, between posts
-  if (!posts.length) {
-    el.innerHTML = more.map(contractCard).join('') + `<p class="ap-card ap-empty">The bChatX feed didn't load just now. <a href="${L.feed}" target="_blank" rel="noopener">Open it in bChatX${ARR}</a></p>`;
-    return;
-  }
-  const now = Date.now(), out = [];
-  posts.forEach((p, i) => { out.push(postHTML(p, now)); if ((i + 1) % 4 === 0 && more.length) out.push(contractCard(more.shift())); });
-  out.push(...more.map(contractCard));
-  out.push(`<p class="ap-end">That's the latest. <a href="${L.feed}" target="_blank" rel="noopener">More on bChatX${ARR}</a></p>`);
-  el.innerHTML = out.join('');
+  // Only bChatX posts that offer or ask for work (lib/feed-view.js isWork). None: no section at all.
+  const show = filt === 'all' && !!posts?.length;
+  $$('[data-posts-sep], [data-posts]').forEach((e) => { e.hidden = !show; });
+  if (!show) return;
+  const now = Date.now();
+  $('[data-posts]').innerHTML = posts.map((p) => postHTML(p, now)).join('');
 }
 
 // ── people ───────────────────────────────────────────────────────────────────
