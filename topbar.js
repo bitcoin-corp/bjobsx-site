@@ -1,7 +1,8 @@
-// bjobsx.com signed-in top bar and phone tab bar: one source for every page (RB 15 Nov: the bar must stay as you move
+// bjobsx.com signed-in frame (top row, side column, phone tab bar), in the bX suite's layout: bofficex-menu/STANDARD.md.
+// One source for every page (RB 15 Nov: the bar must stay as you move
 // between pages). The home (app.js) draws it as part of the app; every other page gets it from mount(), which bwx.js
 // calls once the wallet session is confirmed. Signed out, pages keep the shell header (scripts/build-shell.mjs).
-// Styles: app.css (.ap-top, .ap-nav, .ap-menu, .ap-tabs) and, for the pages that only wear the bar, shell.css (bjx-top).
+// Styles: app.css (.ap-top, .ap-side, .ap-menu, .ap-tabs) and, for the pages that only wear the bar, shell.css (bjx-top).
 import { esc } from '/lib/contracts-view.js';
 import { BCHATX } from '/lib/feed-view.js';
 
@@ -34,6 +35,12 @@ const P = {
   pen: '<path d="M4.5 19.5 5.5 15 15.5 5a2 2 0 0 1 3 3l-10 10z"/><path d="M13.5 7l3 3"/>',
   git: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9M17.5 10.5c0 4-5 3.5-9.5 6.5"/>',
   room: '<path d="M4 6h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2.5h-5V14"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  wallet: '<path d="M4 7.5h14.5a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18z"/><path d="M4 7.5 15.5 4v3.5M20 11.5h-4a2 2 0 0 0 0 4h4"/>',
+  me: '<circle cx="12" cy="8.500" r="3.700"/><path d="M5 20c.5-3.900 3.300-6 7-6s6.500 2.100 7 6"/>',
+  token: '<circle cx="12" cy="12" r="7.500"/><path d="M9.500 12h5M12 9.500v5"/>',
+  share: '<path d="M12 4a8 8 0 1 0 8 8h-8z"/><path d="M15 3.800A8 8 0 0 1 20.200 9H15z"/>',
+  lock: '<path d="M6 11h12v8.500H6z"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>',
   chev: '<path d="m7 10 5 5 5-5"/>',
 };
 export const ico = (n, cls = 'ap-i') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[n]}</svg>`;
@@ -52,36 +59,54 @@ export function avatar(cls) {
 }
 
 // ── markup ───────────────────────────────────────────────────────────────────
-/** One nav item. `current` is the page you're on: 'home', 'people', 'contracts' or '' (no item lit). */
-const navItem = (key, label, href, current, extra = '') => `<a class="ap-nav-i" href="${esc(href)}"${tgt(href)} data-nav="${key}"${key === current ? ' aria-current="page"' : ''}${extra}>${ico(key)}<span>${label}</span></a>`;
+/** One place to go. `current` is the page you're on: 'home', 'jobs', 'people', 'me' or '' (nothing lit). */
+const navItem = (key, label, href, current, extra = '') => `<a class="ap-nav-i" href="${esc(href)}"${tgt(href)} data-nav="${key}"${key === current ? ' aria-current="page"' : ''}>${ico(ICON[key] || key)}<span>${label}</span>${extra || (/^https?:/.test(href) ? ARR : '')}</a>`;
+const ICON = { jobs: 'contracts', board: 'room' };
 export const family = () => `<p class="ap-fam"><span>Part of <a href="${L.wallet}" target="_blank" rel="noopener">bWalletX</a></span><a href="${L.chat}" target="_blank" rel="noopener">bChatX</a><a href="${L.msg}" target="_blank" rel="noopener">bMessageX</a><a href="${L.git}" target="_blank" rel="noopener">bGitX</a></p>`;
 
-/** The top bar: brand, search, Home / People / Contracts / Messages / Notifications / Me, For organisations, Post a job. */
+/** The side column: Post a job, the places, then Build (For organisations). A drawer under 861px. */
+const sideHTML = (current) => `<aside class="ap-side" id="ap-side" aria-label="bJobsX">
+  <a class="ap-btn ap-btn-gold ap-post" href="${L.post}"${current === 'post' ? ' aria-current="page"' : ''}>${ico('pen')}<span>Post a job</span></a>
+  <nav class="ap-nav" aria-label="Main">
+    ${navItem('home', 'Home', '/', current)}
+    ${navItem('jobs', 'Jobs', '/jobs', current, '<b class="ap-n" data-open-n></b>')}
+    ${navItem('people', 'People', '/browse', current)}
+    ${navItem('me', 'Your profile', '/studio', current)}
+    ${navItem('messages', 'Messages', L.msg, current)}
+    ${navItem('board', 'The bJobs Board', L.board, current)}
+  </nav>
+  <section class="ap-org" id="ap-org" tabindex="-1" aria-labelledby="ap-org-h">
+    <h2 id="ap-org-h">For organisations</h2>
+    <nav aria-label="For organisations: post work here, the rest in bChatX and bGitX">
+      <a class="ap-lk ap-lk-1" href="${L.postEquity}">${ico('share')}<span>Offer equity for work</span></a>
+      <a class="ap-lk" href="${L.org}" target="_blank" rel="noopener">${ico('org')}<span>Start an organisation</span>${ARR}</a>
+      <a class="ap-lk" href="${L.org}" target="_blank" rel="noopener">${ico('lock')}<span>Raise in a private deal room</span>${ARR}</a>
+      <a class="ap-lk" href="${L.token}" target="_blank" rel="noopener">${ico('token')}<span>Give your project a token</span>${ARR}</a>
+      <a class="ap-lk" href="${L.git}" target="_blank" rel="noopener">${ico('git')}<span>Link your GitHub (bGitX)</span>${ARR}</a>
+    </nav>
+  </section>
+  <div class="ap-foot">
+    <nav aria-label="Footer"><a href="/what-you-can-post">What you can post</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+    <p>THE BITCOIN CORPORATION LTD, company no. 16735102</p>
+  </div>
+</aside>
+<button class="ap-shade" type="button" data-side-shut aria-label="Close the menu" hidden></button>`;
+
+/** The frame: a 52px top row (your apps, bJobsX, search, wallet, you) and the side column under it. */
 export function topHTML(current = '') {
   return `<header class="ap-top">
   <div class="ap-top-in">
+    <span class="ap-dots" data-dots></span>
+    <button class="ap-ib ap-burger" type="button" data-side-open aria-expanded="false" aria-controls="ap-side" aria-label="Menu">${ico('menu')}</button>
     <a class="ap-brand" href="/" aria-label="bJobsX home">${B_MARK}<span><span class="ap-sr">b</span>Jobs<i>X</i></span></a>
-    <button class="ap-me-m" type="button" data-me-open aria-haspopup="menu" aria-expanded="false" aria-label="Me: your profile and sign out">${avatar('ap-av-xs')}</button>
     <div class="ap-search" role="search">
       ${ico('search')}
-      <input id="ap-q" type="search" placeholder="Search people and contracts" autocomplete="off" aria-label="Search people and contracts" role="combobox" aria-expanded="false" aria-controls="ap-qres" aria-autocomplete="list">
+      <input id="ap-q" type="search" placeholder="Search jobs and people" autocomplete="off" aria-label="Search jobs and people" role="combobox" aria-expanded="false" aria-controls="ap-qres" aria-autocomplete="list">
       <div class="ap-qres" id="ap-qres" role="listbox" aria-label="Search results" hidden></div>
     </div>
-    <nav class="ap-nav" aria-label="Main">
-      ${navItem('home', 'Home', '/', current)}
-      ${navItem('people', 'People', '/browse', current)}
-      ${navItem('contracts', 'Contracts', '/jobs', current)}
-      ${navItem('messages', 'Messages', L.msg, current, ' title="Messages · bMessageX"')}
-      <button class="ap-nav-i" type="button" data-pop="notes" aria-haspopup="dialog" aria-expanded="false">${ico('bell')}<span>Notifications</span></button>
-      <div class="ap-me-w">
-        <button class="ap-nav-i ap-me-b" type="button" data-me-open aria-haspopup="menu" aria-expanded="false">${avatar('ap-av-xs')}<span>Me ${ico('chev', 'ap-chev')}</span></button>
-      </div>
-      <span class="ap-div" aria-hidden="true"></span>
-      <button class="ap-nav-i ap-org-b" type="button" data-goto-org>${ico('org')}<span>For organisations</span></button>
-    </nav>
-    <a class="ap-btn ap-btn-gold ap-post" href="${L.post}"${current === 'post' ? ' aria-current="page"' : ''}>${ico('pen')}<span>Post a job</span></a>
-    <div class="ap-pop ap-notes" id="ap-notes" role="dialog" aria-label="Notifications" hidden><b>Notifications</b><p>Coming. Until then, replies and mentions show in bChatX, and messages in bMessageX.</p></div>
-    <div class="ap-menu" id="ap-menu" role="menu" aria-label="Me" hidden>
+    <button class="ap-ib ap-wallet" type="button" data-wallet title="Open your wallet" aria-label="Open your wallet" hidden>${ico('wallet')}</button>
+    <button class="ap-me-b" type="button" data-me-open aria-haspopup="menu" aria-expanded="false" aria-label="You: your profile and sign out">${avatar('ap-av-xs')}<span data-me-name></span>${ico('chev', 'ap-chev')}</button>
+    <div class="ap-menu" id="ap-menu" role="menu" aria-label="You" hidden>
       <div class="ap-menu-me">${avatar('ap-av-m')}<div><b data-me-name></b><span data-me-pm></span></div></div>
       <a class="ap-btn ap-btn-line" role="menuitem" href="/studio">Your profile</a>
       <a class="ap-menu-i" role="menuitem" href="/studio#import">Import your LinkedIn history</a>
@@ -90,31 +115,37 @@ export function topHTML(current = '') {
       ${family()}
     </div>
   </div>
-</header>`;
+</header>
+${sideHTML(current)}`;
 }
 
-/** The phone tab bar (fixed to the bottom under 768px). */
+/** The phone tab bar (fixed to the bottom, up to 860px), with a round Post a job above it. */
 export function tabsHTML(current = '') {
-  return `<nav class="ap-tabs" aria-label="Main">
+  return `${current === 'post' ? '' : `<a class="ap-fab" href="${L.post}" aria-label="Post a job">${ico('pen')}</a>`}
+<nav class="ap-tabs" aria-label="Main, at the bottom">
   ${navItem('home', 'Home', '/', current)}
+  ${navItem('jobs', 'Jobs', '/jobs', current)}
   ${navItem('people', 'People', '/browse', current)}
-  ${navItem('contracts', 'Contracts', '/jobs', current)}
-  ${navItem('messages', 'Messages', L.msg, current)}
-  <button class="ap-nav-i" type="button" data-me-open aria-haspopup="menu" aria-expanded="false">${avatar('ap-av-xs')}<span>Me</span></button>
+  ${navItem('messages', 'Messages', L.msg, current, ' ')}
+  ${navItem('me', 'You', '/studio', current)}
 </nav>`;
 }
 
-/** Which nav item a path lights up. Your own profile (/studio) lights none: it lives under Me. */
+/** Which nav item a path lights up. */
 export function currentFor(path) {
   const p = String(path || '').replace(/\.html$/, '').replace(/\/+$/, '') || '/';
   if (p === '/') return 'home';
   if (p === '/browse' || p.startsWith('/u/')) return 'people';
-  if (p === '/jobs') return 'contracts';
+  if (p === '/jobs') return 'jobs';
+  if (p === '/studio') return 'me';
   if (p === '/post') return 'post';
   return '';
 }
 
 // ── you ──────────────────────────────────────────────────────────────────────
+/** How many jobs are open, beside Jobs. */
+export function paintOpen(n) { $$('[data-open-n]').forEach((e) => { e.textContent = n ? String(n) : ''; }); }
+
 /** Name, paymail and avatar wherever the bar (or the home) shows them. */
 export function paintTop() {
   const name = me.name || (me.paymail ? me.paymail.split('@')[0] : 'Your profile');
@@ -141,7 +172,7 @@ export function search(load = null) {
     if (!t) return close();
     const hit = (s) => String(s || '').toLowerCase().includes(t);
     const cs = data.contracts.filter((c) => [c.title, c.line, c.scope, c.kind, c.ref].some(hit)).slice(0, 5)
-      .map((c) => ({ href: c.href, k: 'Contract', t: c.title, s: `${c.pay} · ${c.scope}` }));
+      .map((c) => ({ href: c.href, k: 'Job', t: c.title, s: `${c.pay} · ${c.scope}` }));
     const ps = (data.people || []).filter((p) => [p.name, p.username, p.headline].some(hit)).slice(0, 5)
       .map((p) => ({ href: '/u/' + encodeURIComponent(p.username), k: 'Person', t: p.name || p.username, s: p.headline || 'bjobsx.com/u/' + p.username }));
     rows = [...cs, ...ps];
@@ -165,37 +196,59 @@ export function search(load = null) {
 }
 
 // ── menus and popovers ───────────────────────────────────────────────────────
-/** For organisations: the Build box on the home. On the home, scroll to it; anywhere else, go there. */
+/** For organisations: that part of the side column, lit for a moment. On a phone, the drawer opens first. */
 export function gotoOrg() {
   const o = $('#ap-org');
   if (!o) { location.assign('/#ap-org'); return; }
-  o.scrollIntoView({ behavior: 'smooth', block: 'center' }); o.focus({ preventScroll: true });
+  side(true);
+  o.scrollIntoView({ block: 'nearest' }); o.focus({ preventScroll: true });
   o.classList.remove('ap-flash'); void o.offsetWidth; o.classList.add('ap-flash');
 }
 
+const narrow = () => matchMedia('(max-width:860px)').matches;
+/** Open or shut the side column's drawer. On a wide screen it's always there. While shut it can't be tabbed into. */
+function side(open) {
+  const el = $('#ap-side'), shade = $('.ap-shade'), on = open && narrow();
+  el.classList.toggle('open', on); shade.hidden = !on; el.inert = narrow() && !on;
+  const b = $('[data-side-open]'); b.setAttribute('aria-expanded', String(on));
+  if (on) $('a', el)?.focus({ preventScroll: true });
+}
+
+/** Your apps (the nine dots, shared by every bX app), and your wallet when it's in this browser. */
+function extras() {
+  const dots = $('[data-dots]');
+  const add = () => { if (dots.isConnected && !dots.childElementCount) window.officeMenu?.(dots, 'bJobsX'); };
+  if (window.officeMenu) add();
+  else { const s = document.createElement('script'); s.src = '/office-menu.js'; s.onload = add; document.head.appendChild(s); }
+  const w = $('[data-wallet]');
+  const look = () => { w.hidden = typeof window.CWI?.openWallet !== 'function'; };
+  look(); setTimeout(look, 600); setTimeout(look, 2500);
+  w.addEventListener('click', () => { Promise.resolve(window.CWI?.openWallet?.({ toggle: true })).catch(() => {}); });
+}
+
 export function wireTop() {
-  const menu = $('#ap-menu'), notes = $('#ap-notes');
-  const shut = (except) => {
-    if (except !== menu) { menu.hidden = true; $$('[data-me-open]').forEach((b) => b.setAttribute('aria-expanded', 'false')); }
-    if (except !== notes) { notes.hidden = true; $('[data-pop=notes]').setAttribute('aria-expanded', 'false'); }
-  };
+  const menu = $('#ap-menu');
+  const shut = () => { menu.hidden = true; $$('[data-me-open]').forEach((b) => b.setAttribute('aria-expanded', 'false')); };
+  extras(); side(false);
+  matchMedia('(max-width:860px)').addEventListener('change', () => { if (menu.isConnected) side(false); });
   document.addEventListener('click', (e) => {
     if (!menu.isConnected) return;
-    const meB = e.target.closest('[data-me-open]');
-    if (meB) {
-      const open = menu.hidden; shut(menu); menu.hidden = !open;
-      menu.classList.toggle('ap-sheet', !!meB.closest('.ap-tabs'));
+    if (e.target.closest('[data-me-open]')) {
+      const open = menu.hidden; shut(); menu.hidden = !open;
       $$('[data-me-open]').forEach((b) => b.setAttribute('aria-expanded', String(open)));
       if (open) $('[role=menuitem]', menu)?.focus();
       return;
     }
-    const nB = e.target.closest('[data-pop=notes]');
-    if (nB) { const open = notes.hidden; shut(notes); notes.hidden = !open; nB.setAttribute('aria-expanded', String(open)); return; }
-    if (e.target.closest('[data-goto-org]')) { shut(); gotoOrg(); return; }
+    if (e.target.closest('[data-side-open]')) { shut(); side(!$('#ap-side').classList.contains('open')); return; }
+    if (e.target.closest('[data-side-shut]')) { side(false); $('[data-side-open]').focus(); return; }
     if (e.target.closest('[data-signout]')) { signOut(); return; }
-    if (!e.target.closest('#ap-menu, #ap-notes')) shut();
+    if (!e.target.closest('#ap-menu')) shut();
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.isConnected) shut(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !menu.isConnected) return;
+    shut();
+    if ($('#ap-side').classList.contains('open')) { side(false); $('[data-side-open]').focus(); }
+  });
 }
 
 export async function signOut() {
