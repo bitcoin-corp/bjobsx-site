@@ -12,6 +12,19 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/shell.css">
+<style>
+/* Fills the screen between the bar and the footer, in the look of the home page's hero. */
+body{min-height:100svh;display:flex;flex-direction:column}.xs-foot{margin-top:0}
+.nf{flex:1;min-height:460px;position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center}
+.nf>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;z-index:-2}
+.nf::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#000 0,rgba(0,0,0,.35) 45%,rgba(0,0,0,.55) 100%),linear-gradient(90deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.15) 80%)}
+.nf-404{position:absolute;right:-12px;bottom:-.17em;font:800 clamp(200px,38vw,560px)/1 var(--xs-hf);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:2px rgba(255,210,77,.38);z-index:-1;pointer-events:none}
+.nf-in{padding-top:40px;padding-bottom:56px}
+.nf h1,html.bjx-top main.nf h1{font:700 clamp(40px,6vw,80px)/1 var(--xs-hf);letter-spacing:-.035em;margin:0 0 14px;color:#fff;max-width:11em;text-wrap:balance}
+.nf p{font-size:18px;color:#d8d3c5;margin:0 0 22px;max-width:34em}
+.nf .nf-go{display:flex;flex-wrap:wrap;gap:10px;margin:0}.nf .btn-ghost{background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.26)}
+@media(max-width:640px){.nf{align-items:flex-end}.nf-404{font-size:60vw;bottom:auto;top:12px;right:-6px}.nf-in{padding-bottom:28px}.nf .btn{flex:1 1 100%}}
+</style>
 </head>
 <body>
 <!-- shell:strip -->
@@ -21,11 +34,14 @@
 <!-- shell:header -->
 <header class="xs-bar"><div class="xs-wrap xs-nav"><a class="xs-brand" href="/" aria-label="bJobsX home"><svg viewBox="23 8 74 100" aria-hidden="true" focusable="false"><path fill="currentColor" d="M45 12V72H27V30Z M27 72a33 33 0 1 1 66 0a33 33 0 1 1-66 0Z M45 72a15 15 0 1 0 30 0a15 15 0 1 0-30 0Z"/></svg><span><span class="xs-sr">b</span><span class="xs-nm">Jobs</span><i>X</i></span><span class="beta">Beta</span></a><nav class="xs-links" aria-label="Main"><a href="/jobs">Jobs</a><a href="/browse">People</a><a href="/studio">Your profile</a></nav><div class="xs-acts"><a class="xs-post" href="/post">Post a job</a><span data-bwx></span></div></div></header>
 <!-- /shell:header -->
-<main class="wrap legal">
-<p class="kicker">Page not found</p>
-<h1>We can't find that page.</h1>
-<p>The link may be old or mistyped. Try one of these instead.</p>
-<p style="display:flex;flex-wrap:wrap;gap:12px"><a class="btn btn-gold" href="/jobs">See open jobs</a><a class="btn btn-ghost" href="/">Go to the home page</a></p>
+<main class="nf">
+<img src="/media/terrornode-street.jpg" alt="" width="640" height="360">
+<div class="nf-404" aria-hidden="true">404</div>
+<div class="xs-wrap nf-in">
+<h1>Nobody&rsquo;s working on this page.</h1>
+<p>There&rsquo;s nothing at this address. The link may be old, or mistyped.</p>
+<p class="nf-go"><a class="btn btn-gold" href="/jobs">See open jobs</a><a class="btn btn-ghost" href="/post">Post a job</a><a class="btn btn-ghost" href="/">bJobsX home</a></p>
+</div>
 </main>
 <!-- shell:footer -->
 <footer class="xs-foot">
